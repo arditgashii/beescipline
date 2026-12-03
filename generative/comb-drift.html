@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comb Drift — Beescipline</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        .note {
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--anthropic-mid-gray);
+            background: var(--anthropic-light);
+            border: 1px solid var(--anthropic-light-gray);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .canvas-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Sidebar -->
+        <div class="sidebar">
+            <h1>Comb Drift</h1>
+            <div class="subtitle">A honeycomb flow field for Beescipline. Thousands of sub-pixel strokes
+            follow a lattice that is never drawn. Move the pointer over the canvas — the current bends
+            away and closes behind it.</div>
+
+            <!-- Seed Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="7301" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+            </div>
+
+            <!-- Parameters Section -->
+            <div class="control-section">
+                <h3>Parameters</h3>
+
+                <div class="control-group">
+                    <label>Line count</label>
+                    <div class="slider-container">
+                        <input type="range" id="lineCount" min="400" max="12000" step="100" value="6500" oninput="updateParam('lineCount', this.value)">
+                        <span class="value-display" id="lineCount-value">6500</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Drift speed</label>
+                    <div class="slider-container">
+                        <input type="range" id="speed" min="0" max="2" step="0.05" value="0.45" oninput="updateParam('speed', this.value)">
+                        <span class="value-display" id="speed-value">0.45</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Comb scale</label>
+                    <div class="slider-container">
+                        <input type="range" id="combScale" min="24" max="160" step="2" value="46" oninput="updateParam('combScale', this.value)">
+                        <span class="value-display" id="combScale-value">46</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Lattice pull</label>
+                    <div class="slider-container">
+                        <input type="range" id="latticePull" min="0" max="1" step="0.02" value="0.96" oninput="updateParam('latticePull', this.value)">
+                        <span class="value-display" id="latticePull-value">0.96</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Stroke length</label>
+                    <div class="slider-container">
+                        <input type="range" id="steps" min="10" max="160" step="2" value="30" oninput="updateParam('steps', this.value)">
+                        <span class="value-display" id="steps-value">30</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Cursor bend</label>
+                    <div class="slider-container">
+                        <input type="range" id="bend" min="0" max="1.4" step="0.05" value="0.85" oninput="updateParam('bend', this.value)">
+                        <span class="value-display" id="bend-value">0.85</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Amber share</label>
+                    <div class="slider-container">
+                        <input type="range" id="amberShare" min="0" max="1" step="0.02" value="0.42" oninput="updateParam('amberShare', this.value)">
+                        <span class="value-display" id="amberShare-value">0.42</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Ink weight</label>
+                    <div class="slider-container">
+                        <input type="range" id="alpha" min="0.005" max="0.15" step="0.005" value="0.085" oninput="updateParam('alpha', this.value)">
+                        <span class="value-display" id="alpha-value">0.085</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colors Section -->
+            <div class="control-section">
+                <h3>Colors</h3>
+
+                <div class="color-group">
+                    <label>Amber</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color1" value="#bc8200" onchange="updateColor('color1', this.value)">
+                        <span class="color-value" id="color1-value">#bc8200</span>
+                    </div>
+                </div>
+
+                <div class="color-group">
+                    <label>Ink</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color2" value="#0f0d0a" onchange="updateColor('color2', this.value)">
+                        <span class="color-value" id="color2-value">#0f0d0a</span>
+                    </div>
+                </div>
+
+                <div class="color-group">
+                    <label>Ground</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color3" value="#f7f6f2" onchange="updateColor('color3', this.value)">
+                        <span class="color-value" id="color3-value">#f7f6f2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Actions</h3>
+                <div class="button-row">
+                    <button class="button" onclick="regenerate()">Regenerate</button>
+                    <button class="button" onclick="resetParameters()">Reset</button>
+                </div>
+                <div class="button-row" style="margin-top:8px">
+                    <button class="button secondary" onclick="downloadPNG()">Download PNG</button>
+                </div>
+                <div class="button-row" style="margin-top:8px">
+                    <button class="button tertiary" onclick="copyEmbed()">Copy seed for the site</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="note" id="embed-note">Pick a seed you like, then tell me the number — it goes
+                straight into the hero as <code>data-weave-seed</code>.</div>
+            </div>
+        </div>
+
+        <!-- Main Canvas Area -->
+        <div class="canvas-area">
+            <div id="canvas-container">
+                <div class="loading">Initializing generative art...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════
+        // COMB DRIFT — parameters
+        // ═══════════════════════════════════════════════════════════════════════
+
+        let params = {
+            seed: 7301,
+            lineCount: 6500,
+            speed: 0.45,
+            combScale: 46,
+            latticePull: 0.96,
+            steps: 30,
+            bend: 0.85,
+            amberShare: 0.42,
+            alpha: 0.085,
+            colorPalette: ['#bc8200', '#0f0d0a', '#f7f6f2']
+        };
+
+        let defaultParams = JSON.parse(JSON.stringify(params));
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // THE FIELD — a honeycomb lattice that is never drawn
+        // ═══════════════════════════════════════════════════════════════════════
+
+        // mulberry32: every run of a seed is identical, on any machine, forever
+        function mulberry32(a) {
+            return function () {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        let rnd, perm, originsX, originsY, originKind, originPhase;
+
+        // a seeded 2-D value noise: smooth, cheap, and deterministic
+        function buildNoise(r) {
+            const p = new Uint8Array(512);
+            const t = new Uint8Array(256);
+            for (let i = 0; i < 256; i++) t[i] = i;
+            for (let i = 255; i > 0; i--) {
+                const j = Math.floor(r() * (i + 1));
+                const s = t[i]; t[i] = t[j]; t[j] = s;
+            }
+            for (let i = 0; i < 512; i++) p[i] = t[i & 255];
+            return p;
+        }
+        function fade(t) { return t * t * (3 - 2 * t); }
+        function vnoise(x, y) {
+            const xi = Math.floor(x), yi = Math.floor(y);
+            const xf = x - xi, yf = y - yi;
+            const u = fade(xf), v = fade(yf);
+            const a = perm[(perm[xi & 255] + (yi & 255)) & 255] / 255;
+            const b = perm[(perm[(xi + 1) & 255] + (yi & 255)) & 255] / 255;
+            const c = perm[(perm[xi & 255] + ((yi + 1) & 255)) & 255] / 255;
+            const d = perm[(perm[(xi + 1) & 255] + ((yi + 1) & 255)) & 255] / 255;
+            return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v;
+        }
+
+        // the three axial orientations a comb cell can hold
+        const AXES = [0, Math.PI / 3, 2 * Math.PI / 3];
+
+        function hexAxis(q, r) {
+            // a deterministic hash of the axial cell, so a cell's axis never changes
+            let h = Math.imul(q * 374761393 + r * 668265263 + params.seed * 2246822519, 2654435761);
+            h = (h ^ (h >>> 13)) >>> 0;
+            return AXES[h % 3];
+        }
+
+        // the field angle at a point: the blend of the comb cells around it, carried
+        // as doubled angles so opposing axes reinforce instead of cancelling
+        // cube rounding: the real honeycomb cell a point falls in, never a rhombus
+        const NB = [[0, 0], [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+        function fieldAngle(x, y, t, mx, my, mActive) {
+            const s = params.combScale;
+            const q = (Math.sqrt(3) / 3 * x - y / 3) / s;
+            const r = (2 / 3 * y) / s;
+            let hx = q, hz = r, hy = -hx - hz;
+            let rx = Math.round(hx), ry = Math.round(hy), rz = Math.round(hz);
+            const ddx = Math.abs(rx - hx), ddy = Math.abs(ry - hy), ddz = Math.abs(rz - hz);
+            if (ddx > ddy && ddx > ddz) rx = -ry - rz; else if (ddy > ddz) ry = -rx - rz; else rz = -rx - ry;
+            const q0 = rx, r0 = rz;
+            let sx = 0, sy = 0;
+            for (let i = 0; i < 7; i++) {
+                const cq = q0 + NB[i][0], cr = r0 + NB[i][1];
+                const px = s * Math.sqrt(3) * (cq + cr / 2);
+                const py = s * 1.5 * cr;
+                const d = Math.hypot(x - px, y - py) / s;
+                const w = Math.exp(-d * d * 2.6);
+                const a2 = 2 * hexAxis(cq, cr);
+                sx += Math.cos(a2) * w;
+                sy += Math.sin(a2) * w;
+            }
+            const lattice = Math.atan2(sy, sx) / 2;
+
+            // the slow drift: two octaves, moving with time
+            const n = vnoise(x * 0.0016 + t, y * 0.0016 - t * 0.6) * 0.72
+                    + vnoise(x * 0.0051 - t * 0.4, y * 0.0051 + t * 0.3) * 0.28;
+            const wander = (n - 0.5) * Math.PI * 2;
+
+            // the four faint bands at 7, 30, 100 and 365 — nothing marks them;
+            // they only let the lattice win a little more often where they fall
+            let coh = params.latticePull;
+            const rr = Math.hypot(x - cx, y - cy) / rmax;
+            for (const day of [7, 30, 100, 365]) {
+                const band = Math.sqrt(day / 365);
+                coh += 0.1 * Math.exp(-Math.pow((rr - band) / 0.045, 2));
+            }
+            coh = Math.min(coh, 1);
+
+            // blend lattice and wander as vectors, never as raw angles
+            let ax = Math.cos(lattice) * coh + Math.cos(wander) * (1 - coh);
+            let ay = Math.sin(lattice) * coh + Math.sin(wander) * (1 - coh);
+            let a = Math.atan2(ay, ax);
+
+            // the cursor: a smooth deflection toward the radial away from it
+            if (mActive) {
+                const dx = x - mx, dy = y - my;
+                const d2 = dx * dx + dy * dy;
+                const R = 190;
+                const w = Math.exp(-d2 / (2 * R * R));
+                if (w > 0.002) {
+                    const radial = Math.atan2(dy, dx);
+                    let diff = radial - a;
+                    while (diff > Math.PI) diff -= 2 * Math.PI;
+                    while (diff < -Math.PI) diff += 2 * Math.PI;
+                    a += diff * w * params.bend;
+                }
+            }
+            return a;
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // THE SKETCH
+        // ═══════════════════════════════════════════════════════════════════════
+
+        let cx, cy, rmax, tNow = 0, amber, ink, ground;
+        let acc, built = 0, cursorIdx = 0;
+        const LIVE = 260, LIVE_STEPS = 30;
+
+        function hexToRGB(h) {
+            h = h.replace('#', '');
+            return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+        }
+
+        function setup() {
+            const c = createCanvas(1200, 1200);
+            c.parent('canvas-container');
+            pixelDensity(1);
+            acc = createGraphics(1200, 1200);
+            acc.pixelDensity(1);
+            initializeSystem();
+            const l = document.querySelector('.loading');
+            if (l) l.style.display = 'none';
+        }
+
+        function initializeSystem() {
+            rnd = mulberry32(params.seed);
+            perm = buildNoise(rnd);
+            cx = width / 2; cy = height / 2;
+            rmax = Math.hypot(cx, cy);
+
+            const n = Math.max(params.lineCount, LIVE);
+            originsX = new Float32Array(n);
+            originsY = new Float32Array(n);
+            originKind = new Uint8Array(n);
+            originPhase = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+                originsX[i] = rnd() * width;
+                originsY[i] = rnd() * height;
+                originKind[i] = rnd() < params.amberShare ? 1 : 0;
+                originPhase[i] = rnd();
+            }
+            amber = hexToRGB(params.colorPalette[0]);
+            ink = hexToRGB(params.colorPalette[1]);
+            ground = hexToRGB(params.colorPalette[2]);
+            tNow = 0; built = 0; cursorIdx = 0;
+            acc.background(ground[0], ground[1], ground[2]);
+        }
+
+        // one batch of strokes, traced through the field
+        function drawBatch(g, from, count, steps, t, mx, my, mActive, weight, gain) {
+            g.strokeWeight(weight);
+            g.noFill();
+            const n = params.lineCount;
+            for (let k = 0; k < count; k++) {
+                const i = (from + k) % n;
+                let x = originsX[i], y = originsY[i];
+                const c = originKind[i] ? amber : ink;
+                const a0 = params.alpha * gain * (0.55 + originPhase[i] * 0.9);
+                g.stroke(c[0], c[1], c[2], a0 * 255);
+                g.beginShape();
+                for (let s = 0; s < steps; s++) {
+                    g.vertex(x, y);
+                    const ang = fieldAngle(x, y, t, mx, my, mActive);
+                    x += Math.cos(ang) * 3.2;
+                    y += Math.sin(ang) * 3.2;
+                    if (x < -40 || x > width + 40 || y < -40 || y > height + 40) break;
+                }
+                g.endShape();
+            }
+        }
+
+        function draw() {
+            // the accumulation: a slow exposure of the drifting field.
+            // at speed 0 it builds once and holds; above it, it keeps re-exposing.
+            const building = built < params.lineCount;
+            if (building || params.speed > 0) {
+                if (!building && params.speed > 0) {
+                    tNow += params.speed * 0.0009;
+                    acc.push();
+                    acc.noStroke();
+                    acc.fill(ground[0], ground[1], ground[2], 255 * 0.010 * (0.4 + params.speed));
+                    acc.rect(0, 0, width, height);
+                    acc.pop();
+                }
+                const chunk = Math.min(300, params.lineCount - (building ? built : 0));
+                drawBatch(acc, cursorIdx, chunk, params.steps, tNow, 0, 0, false, 0.65, 1);
+                cursorIdx = (cursorIdx + chunk) % params.lineCount;
+                if (building) built += chunk;
+            }
+
+            image(acc, 0, 0);
+
+            // the live current: short strokes that bend away from the pointer
+            const mActive = mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
+            if (mActive || params.speed > 0) {
+                drawBatch(this, 0, LIVE, LIVE_STEPS, tNow + 0.37, mouseX, mouseY, mActive, 0.9, 1.9);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // UI CONTROL HANDLERS
+        // ═══════════════════════════════════════════════════════════════════════
+
+        function updateParam(name, value) {
+            params[name] = parseFloat(value);
+            document.getElementById(name + '-value').textContent = value;
+            if (name === 'lineCount' || name === 'amberShare' || name === 'combScale') initializeSystem();
+        }
+
+        function updateColor(id, value) {
+            const idx = { color1: 0, color2: 1, color3: 2 }[id];
+            params.colorPalette[idx] = value;
+            document.getElementById(id + '-value').textContent = value;
+            amber = hexToRGB(params.colorPalette[0]);
+            ink = hexToRGB(params.colorPalette[1]);
+            ground = hexToRGB(params.colorPalette[2]);
+        }
+
+        function regenerate() { initializeSystem(); }
+
+        function downloadPNG() { saveCanvas('comb-drift-' + params.seed, 'png'); }
+
+        function copyEmbed() {
+            const txt = 'data-weave-seed="' + params.seed + '"';
+            navigator.clipboard && navigator.clipboard.writeText(txt);
+            document.getElementById('embed-note').textContent = 'Copied: ' + txt;
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // SEED CONTROL FUNCTIONS - ALWAYS KEEP THESE
+        // ═══════════════════════════════════════════════════════════════════════
+
+        function updateSeedDisplay() {
+            document.getElementById('seed-input').value = params.seed;
+        }
+
+        function updateSeed() {
+            let input = document.getElementById('seed-input');
+            let newSeed = parseInt(input.value);
+            if (newSeed && newSeed > 0) {
+                params.seed = newSeed;
+                initializeSystem();
+            } else {
+                updateSeedDisplay();
+            }
+        }
+
+        function previousSeed() {
+            params.seed = Math.max(1, params.seed - 1);
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function nextSeed() {
+            params.seed = params.seed + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function randomSeedAndUpdate() {
+            params.seed = Math.floor(Math.random() * 999999) + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function resetParameters() {
+            params = JSON.parse(JSON.stringify(defaultParams));
+            for (const k of ['lineCount', 'speed', 'combScale', 'latticePull', 'steps', 'bend', 'amberShare', 'alpha']) {
+                document.getElementById(k).value = params[k];
+                document.getElementById(k + '-value').textContent = params[k];
+            }
+            ['color1', 'color2', 'color3'].forEach((id, i) => {
+                document.getElementById(id).value = params.colorPalette[i];
+                document.getElementById(id + '-value').textContent = params.colorPalette[i];
+            });
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        window.addEventListener('load', function () {
+            updateSeedDisplay();
+        });
+    </script>
+</body>
+</html>

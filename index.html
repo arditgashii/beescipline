@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software" data-radius="round" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beescipline: a habit tracker for people who count days</title>
+<meta name="description" content="Beescipline asks for one check-in a day, keeps the streak you have built and marks every milestone you pass. Free to start, Pro is $6 a month.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#f7f6f2">
+<meta property="og:title" content="Beescipline: a habit tracker for people who count days">
+<meta property="og:description" content="One check-in a day. Beescipline counts the streak, spends a shield on the day you miss and marks every milestone.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- <link rel="canonical" href="https://beescipline.example/"> the client's domain is still to come -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f0d0a' d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<style>
+/* ──────────────────────────────────────────────────────────────────────────
+   Beescipline — one system.
+   kind software (page type software, site-kind software)
+   palette cool-grey-cobalt · type reddit (Reddit Sans + JetBrains Mono)
+   radius round · buttons pill · mark arc · hero collage · nav nav-centre
+   footer footer-dark · close close-type · rhythm dark-band
+   grounds topglow (hero frame) + ruled (#today) · no shader effect, no scene
+   moment word-highlight (#discipline, its own statement section)
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --p-bg: #f7f6f2; --p-surface: #eceae3; --p-ink: #0f0d0a; --p-muted: #575147;
+  --p-accent: #bc8200; --p-accent-ink: #0f0d0a; --p-action: #0f0d0a; --p-action-ink: #f7f6f2;
+  --p-inv-bg: #0f0d0a; --p-inv-surface: #1a1713; --p-inv-ink: #f7f6f2; --p-inv-muted: #93897a;
+  --p-inv-accent: #f7f6f2; --p-inv-accent-ink: #0f0d0a; --p-inv-action: #f7f6f2; --p-inv-action-ink: #0f0d0a;
+  --font-display: "Reddit Sans", system-ui, sans-serif;
+  --font-text: "Reddit Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+
+  --bg: var(--p-bg); --surface: var(--p-surface); --ink: var(--p-ink); --muted: var(--p-muted);
+  --accent: var(--p-accent); --accent-ink: var(--p-accent-ink);
+  --action: var(--p-action); --action-ink: var(--p-action-ink);
+  /* state, kept apart from the one amber accent: done is green, missed red, open grey */
+  --ok: #1d7a45; --ok-ink: #11502d; --ok-tint: #dcefe3;
+  --no: #a8301f; --no-ink: #7e2317; --no-tint: #f6ddd8;
+  --wait: #6f685f; --wait-tint: #e8e5dd;
+  --line: color-mix(in oklab, var(--p-ink) 14%, transparent);
+  --line-soft: color-mix(in oklab, var(--p-ink) 8%, transparent);
+
+  --nav: 72px; --padt: 120px; --padb: 72px; --gut: 80px;
+  --hgap: 48px; --hpadb: 64px; --bar: 0px;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+
+  --t-h1: 64px; --t-h2: 48px; --t-h3: 28px; --t-lead: 20px; --t-card: 20px;
+  --t-body: 16px; --t-small: 14px; --t-label: 13px; --t-stat: 38px;
+  --t-statement: 60px;
+
+  --r-lg: 24px; --r-md: 16px; --r-sm: 10px; --r-btn: 999px;
+  --btn-h: 44px;
+
+  --m-in: 150ms; --m-out: 120ms; --m-press: 90ms; --m-panel: 200ms;
+  --m-image: 600ms; --m-cycle: 3.2s;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --m-ease-enter: cubic-bezier(.22,1,.36,1);
+}
+
+@media (max-width: 1279px) { :root { --t-h1: 56px; --t-h2: 42px; --t-statement: 52px; } }
+@media (max-width: 1023px) { :root { --gut: 48px; --t-h1: 48px; --t-h2: 36px; --t-h3: 26px; --t-statement: 46px; } }
+@media (max-width: 639px) {
+  :root {
+    --nav: 56px; --padt: 96px; --padb: 48px; --gut: 24px; --hgap: 40px; --hpadb: 24px;
+    --t-h1: 40px; --t-h2: 30px; --t-h3: 23px; --t-lead: 18px; --t-card: 18px;
+    --t-stat: 28px; --t-statement: 38px;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+html { scroll-padding-top: 0; scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 var(--t-body)/1.6 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; }
+a { color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--font-display); font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking); margin: 0; hyphens: auto;
+}
+h1 { font-size: var(--t-h1); line-height: 1.02; letter-spacing: var(--display-tracking-xl); }
+h2 { font-size: var(--t-h2); line-height: 1.06; }
+h3 { font-size: var(--t-h3); line-height: 1.18; }
+p { margin: 0; }
+.measure { max-width: 60ch; }
+.muted { color: var(--muted); }
+.t-small { font-size: var(--t-small); line-height: 1.5; }
+.t-label {
+  font-family: var(--font-mono); font-size: var(--t-label); font-weight: 500;
+  line-height: 1.4; color: var(--muted); margin: 0;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ─── frame ─────────────────────────────────────────────────────────── */
+.wrap { position: relative; width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-5); }
+.span-2 { grid-column-end: span 2; } .span-3 { grid-column-end: span 3; }
+.span-4 { grid-column-end: span 4; } .span-5 { grid-column-end: span 5; }
+.span-6 { grid-column-end: span 6; } .span-7 { grid-column-end: span 7; }
+.span-8 { grid-column-end: span 8; } .span-12 { grid-column-end: span 12; }
+.start-5 { grid-column-start: 5; } .start-7 { grid-column-start: 7; }
+.start-9 { grid-column-start: 9; }
+
+main > .section, footer.closing {
+  position: relative;
+  height: calc(var(--h, 1) * 100svh);
+  padding-top: var(--padt);
+  padding-bottom: calc(var(--padb) + var(--bar));
+  overflow: clip;
+}
+main > .section > .wrap, footer.closing > .wrap { z-index: 1; height: 100%; }
+.section-head { margin-bottom: var(--s-7); }
+.section-head h2 { max-width: 20ch; }
+.section-head p { margin-top: var(--s-3); max-width: 56ch; }
+.stack { display: flex; flex-direction: column; min-height: 0; }
+.fill { flex: 1 1 auto; min-height: 0; }
+/* every section's last grid fills the screen it is given, so its drawn panels
+   grow to the section's own height and show whole rows only (see fitRows) */
+main > .section > .wrap:not(.g2):not(.stack) { display: flex; flex-direction: column; min-height: 0; }
+main > .section > .wrap > .grid:last-child { flex: 1 1 auto; min-height: 0; }
+.g2 > div { display: flex; flex-direction: column; min-height: 0; }
+.g2 > div > .grid:last-child { flex: 1 1 auto; min-height: 0; }
+.card, .panel, .price-aside { min-height: 0; }
+/* the row may never grow past the screen it was given: the panels cap there
+   and fitRows drops the rows that no longer fit */
+@media (min-width: 1024px) {
+  main > .section > .wrap > .grid:last-child,
+  .g2 > div > .grid:last-child { grid-template-rows: minmax(0, 1fr); }
+}
+/* 640-1023: the items stack, so each panel caps at the space its own row has */
+@media (min-width: 640px) and (max-width: 1023px) {
+  main > .section > .wrap > .grid:last-child,
+  .g2 > div > .grid:last-child { grid-auto-rows: minmax(0, auto); }
+}
+.price-aside { display: flex; flex-direction: column; }
+.price-aside > .panel { flex: 1 1 auto; }
+
+.ground-inverse {
+  --bg: var(--p-inv-bg); --surface: var(--p-inv-surface); --ink: var(--p-inv-ink);
+  --muted: var(--p-inv-muted); --accent: var(--p-inv-accent); --accent-ink: var(--p-inv-accent-ink);
+  --action: #f7f6f2; --action-ink: #0f0d0a;
+  --ok: #3f9e68; --ok-ink: #8fdcab; --ok-tint: #17362a;
+  --no: #c75745; --no-ink: #f3b3a7; --no-tint: #40201a;
+  --wait: #a89e8e; --wait-tint: #2b2620;
+  --line: color-mix(in oklab, var(--p-inv-ink) 18%, transparent);
+  --line-soft: color-mix(in oklab, var(--p-inv-ink) 10%, transparent);
+  background: var(--bg); color: var(--ink);
+}
+
+@media (max-width: 1023px) {
+  .grid > .span-5, .grid > .span-6, .grid > .span-7, .grid > .span-8, .grid > .span-4 {
+    grid-column: 1 / -1;
+  }
+  .footer__grid > .span-4 { grid-column: 1 / -1; }
+  .footer__grid > .footer__col { grid-column-start: auto; grid-column-end: span 3; }
+}
+@media (max-width: 639px) {
+  /* on a phone the grid stacks at its natural height: a stretched row would
+     push a card's content past its share and two blocks would lie on each other */
+  main > .section > .wrap > .grid:last-child, .g2 > div > .grid:last-child { flex: 0 0 auto; }
+  .grid { gap: var(--s-3); }
+  .grid > * { grid-column: 1 / -1; }
+  .footer__grid { gap: var(--s-4) 12px; }
+  .footer__grid > .footer__col { grid-column: 1 / -1; }
+}
+
+/* ─── grounds ───────────────────────────────────────────────────────── */
+/* topglow: a pool of light under the top edge of the hero frame */
+.bg-topglow { position: relative; isolation: isolate; }
+.bg-topglow::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 58% at 50% 0%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(46% 42% at 88% 8%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 72%),
+    linear-gradient(180deg, #faf9f6 0%, #f0ede6 62%, var(--surface) 100%);
+}
+/* ruled: a fine square grid that fades at the top and bottom */
+.bg-ruled::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--line-soft) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-soft) 0 1px, transparent 1px);
+  background-size: 80px 80px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 70%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 70%, transparent);
+}
+
+/* ─── buttons — pill ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: var(--btn-h); padding-inline: var(--s-5); border-radius: var(--r-btn);
+  font: 500 16px/1 var(--font-text); text-decoration: none; border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap;
+  transition: background-color var(--m-in) var(--ease), border-color var(--m-in) var(--ease),
+              transform var(--m-in) var(--ease);
+}
+.btn--primary { background: var(--action); color: var(--action-ink); }
+.btn--primary .m-arrow { color: var(--accent); }
+.btn--secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { background: #2a241b; transform: translateY(-1px); }
+  .btn--secondary:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); border-color: color-mix(in oklab, var(--ink) 32%, transparent); transform: translateY(-1px); }
+  .btn--xl:hover { transform: translateY(-2px); }
+  /* the close's big button: honey fills it from the left, the ink stays readable */
+  .closing__cta .btn--xl {
+    background-image: linear-gradient(90deg, #e8b84b, #d79a2a);
+    background-repeat: no-repeat; background-size: 0% 100%; background-position: 0 0;
+    transition: background-size 460ms var(--m-ease-enter), color 200ms var(--ease),
+                transform var(--m-in) var(--ease);
+  }
+  .closing__cta .btn--xl:hover { background-size: 100% 100%; color: #0f0d0a; transform: translateY(-2px); }
+  .closing__cta .btn--xl:hover .m-arrow { color: #0f0d0a; transform: translateX(5px); }
+}
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: var(--m-press); }
+.m-arrow { width: 28px; height: 28px; flex: 0 0 28px; transition: transform var(--m-in) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .btn:hover .m-arrow { transform: translateX(3px); } }
+.btn--xl {
+  width: 100%; height: 88px; border-radius: var(--r-btn);
+  font-family: var(--font-display); font-size: 32px; font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+.link {
+  display: inline-block; text-decoration: none; color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%;
+  transition: background-size var(--m-in) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .link:hover { background-size: 100% 1px; } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; transition: none; }
+.ground-inverse :focus-visible { outline-color: #e8b84b; }
+
+/* ─── nav — nav-centre ─────────────────────────────────────────────── */
+header.nav {
+  position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 10;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+header.nav > .wrap {
+  height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+}
+.skip-link {
+  position: absolute; left: 0; top: 0; transform: translateY(-200%);
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--r-sm);
+  font: 500 14px/1 var(--font-text); text-decoration: none; z-index: 20;
+}
+.skip-link:focus { transform: translateY(14px); }
+.nav__logo {
+  display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none;
+  font-family: var(--font-display); font-weight: var(--display-weight); font-size: 20px;
+  letter-spacing: var(--display-tracking);
+}
+.mark { width: 22px; height: 22px; display: block; background: currentColor; }
+.mark[data-mark="arc"] {
+  -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E");
+}
+.nav__links { display: flex; align-items: center; gap: var(--s-6); }
+.nav__link {
+  position: relative; text-decoration: none; font: 500 15px/1 var(--font-text);
+  white-space: nowrap; color: var(--ink); padding: 8px 0;
+}
+.nav__link::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 1px;
+  background: currentColor; transition: right var(--m-in) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .nav__link:hover::after { right: 0; } }
+.nav__link[aria-current="page"]::after { right: 0; height: 2px; background: var(--accent); }
+.nav__actions { display: flex; align-items: center; gap: var(--s-5); }
+.nav__toggle { display: none; font: inherit; }
+
+@media (min-width: 1024px) {
+  header.nav > .wrap { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .nav__links { justify-content: center; }
+  .nav__actions { justify-content: flex-end; }
+}
+@media (max-width: 1023px) {
+  .nav__links { display: none; }
+  .nav__toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: var(--r-btn);
+    background: transparent; border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+  }
+  .nav__toggle span { position: relative; display: block; width: 16px; height: 1.5px; background: currentColor; }
+  .nav__toggle span::before, .nav__toggle span::after {
+    content: ""; position: absolute; left: 0; width: 16px; height: 1.5px; background: currentColor;
+  }
+  .nav__toggle span::before { top: -5px; }
+  .nav__toggle span::after { top: 5px; }
+}
+.sheet {
+  position: fixed; inset: var(--nav) 0 0 0; z-index: 9; background: var(--bg);
+  padding: var(--s-5) 0; display: none;
+}
+.sheet[data-open] { display: block; }
+.sheet a {
+  display: flex; align-items: center; height: 56px; text-decoration: none;
+  font: 500 18px/1 var(--font-text); border-bottom: 1px solid var(--line);
+}
+.sheet .btn { margin-top: var(--s-5); width: 100%; height: 48px; border-bottom: 0; }
+@media (min-width: 1024px) { .sheet { display: none !important; } }
+@media (max-width: 639px) { .nav__actions > .btn { display: none; } }
+
+/* ─── hero — collage ──────────────────────────────────────────────── */
+.hero {
+  height: 100svh; padding-top: calc(var(--nav) + var(--hgap));
+  padding-bottom: calc(var(--hpadb) + var(--bar)); overflow: clip; position: relative;
+}
+.hero > .wrap { height: 100%; z-index: 1; }
+.hero-weave {
+  position: absolute; top: var(--nav); left: 0; right: 0; bottom: 0; z-index: 0;
+  width: 100%; pointer-events: none; opacity: .9;
+  -webkit-mask-image: radial-gradient(92% 66% at 20% 30%, rgba(0,0,0,.40) 0%, rgba(0,0,0,.46) 46%, rgba(0,0,0,.92) 84%, #000 100%);
+          mask-image: radial-gradient(92% 66% at 20% 30%, rgba(0,0,0,.40) 0%, rgba(0,0,0,.46) 46%, rgba(0,0,0,.92) 84%, #000 100%);
+}
+@media (max-width: 1023px) {
+  .hero-weave {
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,.42) 40%, rgba(0,0,0,.8) 72%, #000 100%);
+            mask-image: linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,.42) 40%, rgba(0,0,0,.8) 72%, #000 100%);
+  }
+}
+.hero__grid { height: 100%; align-items: stretch; }
+.hero__text { display: flex; flex-direction: column; justify-content: center; }
+.hero__lead { font-size: var(--t-lead); line-height: 1.5; margin-top: var(--s-5); max-width: 34ch; }
+.hero .btn-row { margin-top: var(--s-6); }
+.hero__proof { font-size: var(--t-small); color: var(--muted); margin-top: var(--s-5); }
+.hero__art {
+  position: relative; height: 100%; min-height: 220px; border-radius: var(--r-lg);
+  overflow: hidden; border: 1px solid var(--line);
+}
+.hero__art::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 128px; z-index: 3;
+  background: linear-gradient(transparent, var(--surface)); pointer-events: none;
+}
+.ly-piece { position: absolute; z-index: 1; }
+.ly-piece--main { left: 64px; top: 64px; width: calc(100% - 36px); height: calc(100% + 40px); }
+.ly-piece--note { left: 214px; bottom: 32px; width: 300px; z-index: 4; }
+.hero__art .urow, .hero__art .umain__head, .hero__art .utabs { padding-right: 76px; }
+
+@media (max-width: 1279px) {
+  .ly-piece--note { display: none; }
+  .ly-piece--main { left: 40px; top: 40px; width: calc(100% - 16px); }
+}
+@media (max-width: 1023px) {
+  .hero__art .uside { display: none; }
+  .hero__art .uwin__body { grid-template-columns: minmax(0, 1fr); }
+  .hero__grid { display: flex; flex-direction: column; gap: var(--s-6); }
+  .hero__text, .hero__art { width: 100%; }
+  .hero__art { flex: 1 1 auto; min-height: 240px; }
+  .ly-piece--main { left: 24px; top: 24px; width: calc(100% - 8px); }
+}
+@media (max-width: 639px) {
+  .hero__art .unum { display: none; }
+  .hero__art .urow { grid-template-columns: 26px minmax(0, 1fr) auto; padding-right: 16px; }
+  .hero__art .utabs, .hero__art .umain__head { padding-right: 16px; }
+  .hero__lead { max-width: none; }
+  .hero .btn-row { flex-direction: column; align-items: stretch; }
+  .hero .btn-row .btn { width: 100%; }
+  .ly-piece--main { left: 16px; top: 16px; width: calc(100% - 4px); }
+}
+
+/* ─── the three stages ──────────────────────────────────────────────
+   Without script the section is an ordinary stacked list at its own height;
+   html[data-scroll-story] turns it into the three-screen scrubbed scene. */
+.stages { height: auto; padding-bottom: var(--s-9); }
+.stages__sticky { display: flex; flex-direction: column; z-index: 1; }
+.stages__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-5); align-items: center; }
+.stages__text { grid-column: 1 / span 5; }
+.stages__text > h2 { margin-bottom: var(--s-7); }
+.stages__orb { grid-column: 7 / span 6; position: relative; aspect-ratio: 1 / 1; }
+.stages__orb::before {
+  content: ""; position: absolute; inset: -8%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--accent) 30%, transparent) 0%, color-mix(in oklab, var(--accent) 14%, transparent) 46%, transparent 68%);
+  filter: blur(34px);
+}
+.stages__orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the still the piece falls back to when a shader will not compile */
+.stages__still {
+  position: absolute; inset: 14%; border-radius: 50%; display: block; pointer-events: none;
+  background:
+    radial-gradient(circle at 38% 32%, #f6dca8 0%, #e3a93c 34%, #bc8200 68%, #8f6200 100%);
+  box-shadow: 0 24px 60px -24px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.stages__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-7); }
+.stages .stage h3 { margin: var(--s-2) 0 var(--s-3); }
+.stages .stage p:last-child { max-width: 38ch; }
+.stages__rail { display: none; }
+
+html[data-scroll-story] .stages { height: 300svh; padding-bottom: 0; }
+html[data-scroll-story] .stages__sticky {
+  position: sticky; top: 0; height: 100svh; justify-content: center;
+  padding-top: calc(var(--nav) + var(--s-5)); padding-bottom: var(--s-7);
+}
+html[data-scroll-story] .stages__list { display: grid; }
+html[data-scroll-story] .stages__list .stage { grid-area: 1 / 1; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+html[data-scroll-story] .stages__list .stage.is-on { opacity: 1; visibility: visible; }
+html[data-scroll-story] .stages__rail {
+  display: flex; gap: var(--s-2); margin-top: var(--s-7); width: 100%;
+}
+html[data-scroll-story] .stages__rail i {
+  height: 2px; flex: 1 1 auto; background: var(--line); position: relative; overflow: hidden;
+}
+html[data-scroll-story] .stages__rail i::after {
+  content: ""; position: absolute; inset: 0; background: var(--accent);
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%;
+}
+@media (max-width: 1023px) {
+  .stages__grid { display: flex; flex-direction: column; gap: var(--s-6); }
+  .stages__text, .stages__orb { grid-column: auto; width: 100%; }
+  .stages__orb { max-width: 420px; margin-inline: auto; }
+  html[data-scroll-story] .stages__grid { align-content: center; gap: var(--s-6); }
+}
+@media (max-width: 639px) {
+  html[data-scroll-story] .stages { height: 300lvh; }
+  html[data-scroll-story] .stages__sticky { height: 100lvh; padding-top: calc(var(--nav) + var(--s-6)); }
+  .stages__orb { max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-scroll-story] .stages { height: auto; padding-bottom: var(--s-9); }
+  html[data-scroll-story] .stages__sticky { position: static; height: auto; }
+  html[data-scroll-story] .stages__list { display: flex; }
+  html[data-scroll-story] .stages__list .stage { opacity: 1 !important; transform: none !important; }
+  html[data-scroll-story] .stages__rail { display: none; }
+}
+
+/* ─── cards ─────────────────────────────────────────────────────────── */
+.card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: transparent; border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: var(--s-5);
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.card--open { border-color: transparent; padding: 0; }
+.card h3 { margin-bottom: var(--s-3); }
+.card .panel { margin-top: var(--s-5); }
+@media (hover: hover) and (pointer: fine) {
+  .card:has(a):hover {
+    transform: translateY(-2px); border-color: color-mix(in oklab, var(--ink) 30%, transparent);
+    box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--ink) 18%, transparent);
+  }
+}
+.panel {
+  position: relative; border-radius: var(--r-md); display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line-soft); overflow: hidden;
+}
+.card > * { flex: 0 0 auto; }
+.card > .panel:last-child { margin-top: var(--s-5); flex: 1 1 auto; }
+.card > p { margin-bottom: var(--s-5); }
+.panel--lit { background: linear-gradient(170deg, #f3f1ea, var(--surface)); }
+.ground-inverse .panel--lit { background: linear-gradient(170deg, #221d17, var(--surface)); }
+.panel--flush {
+  margin: var(--s-5) calc(-1 * var(--s-5)) calc(-1 * var(--s-5));
+  border-radius: 0 0 var(--r-lg) var(--r-lg); border-inline: 0; border-bottom: 0;
+}
+.step-num {
+  display: inline-block; font-family: var(--font-mono); font-size: var(--t-label);
+  font-weight: 500; color: var(--muted); margin-bottom: var(--s-2);
+}
+
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li {
+  display: flex; align-items: baseline; gap: var(--s-4); padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.rows li:first-child { border-top: 1px solid var(--line); }
+.rows__key { font-family: var(--font-mono); font-size: var(--t-small); color: var(--muted); flex: 0 0 68px; }
+.plan-list { margin: 0; padding: 0; list-style: none; }
+.plan-list li { position: relative; padding-left: 22px; line-height: 1.5; }
+.plan-list li + li { margin-top: var(--s-2); }
+.plan-list li::before {
+  content: ""; position: absolute; left: 0; top: .5em; width: 11px; height: 11px;
+  border-radius: 3px; background: var(--ok-tint); box-shadow: inset 0 0 0 1.5px var(--ok);
+}
+
+/* ─── the drawn product UI ─────────────────────────────────────────── */
+.ui {
+  --u-bg: #ffffff; --u-surface: #f5f3ee; --u-ink: #0f0d0a; --u-muted: #58524a;
+  --u-line: color-mix(in oklab, #0f0d0a 10%, transparent);
+  --u-border: color-mix(in oklab, #0f0d0a 15%, transparent);
+  --u-accent: var(--p-accent); --u-r: 16px;
+  --u-shadow: 0 24px 60px -30px color-mix(in oklab, #0f0d0a 45%, transparent);
+  font-family: var(--font-text); color: var(--u-ink);
+}
+.ground-inverse .ui {
+  --u-bg: #1a1713; --u-surface: #241f19; --u-ink: #f7f6f2; --u-muted: #a89e8e;
+  --u-line: color-mix(in oklab, #f7f6f2 12%, transparent);
+  --u-border: color-mix(in oklab, #f7f6f2 18%, transparent);
+  --u-shadow: none;
+}
+.uwin {
+  background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r);
+  box-shadow: var(--u-shadow); overflow: hidden; display: flex; flex-direction: column; height: 100%;
+}
+.uwin__bar {
+  display: flex; align-items: center; gap: var(--s-3); height: 38px; flex: 0 0 38px;
+  padding-inline: 14px; border-bottom: 1px solid var(--u-line); background: var(--u-surface);
+  font-size: 12px; color: var(--u-muted);
+}
+.uwin__dots { display: inline-flex; gap: 5px; }
+.uwin__dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-border); }
+.uwin__body { display: grid; grid-template-columns: 150px minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+.uside {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 10px;
+  border-right: 1px solid var(--u-line); background: var(--u-surface); min-width: 0;
+}
+.uside span {
+  display: flex; align-items: center; gap: 8px; height: 30px; padding-inline: 8px;
+  border-radius: 8px; font-size: 13px; color: var(--u-muted); white-space: nowrap;
+}
+.uside span i { width: 12px; height: 12px; border-radius: 3px; background: var(--u-border); flex: 0 0 12px; }
+.uside span.is-on { background: var(--u-bg); color: var(--u-ink); font-weight: 500; }
+.uside span.is-on i { background: var(--ok); }
+.uside__label {
+  font-family: var(--font-mono); font-size: 12px; color: var(--u-muted);
+  margin-top: 12px; padding-inline: 8px;
+}
+.u-h { margin: 0; font: 500 15px/1.2 var(--font-display); letter-spacing: var(--display-tracking); }
+.u-h--lg { font-size: 18px; }
+.u-h5 { margin: 0; font: 500 14px/1.2 var(--font-display); letter-spacing: var(--display-tracking); }
+.umain { display: flex; flex-direction: column; min-width: 0; }
+.umain__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 10px; }
+.ubtn { font: 500 12px/1 var(--font-text); padding: 7px 11px; border-radius: 999px; background: var(--u-ink); color: var(--u-bg); white-space: nowrap; }
+.utabs { display: flex; gap: 6px; padding: 0 20px 10px; }
+.utabs span { font-size: 12px; color: var(--u-muted); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--u-line); white-space: nowrap; }
+.utabs span.is-on { background: var(--ok-tint); color: var(--ok-ink); border-color: transparent; }
+.ground-inverse .utabs span.is-on { background: #3a2e14; color: #f0cf84; }
+.urows { display: flex; flex-direction: column; }
+.urow {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center;
+  gap: 12px; padding: 9px 20px; border-top: 1px solid var(--u-line);
+}
+.urow__ring { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--u-ink) 30%, transparent); }
+.urow__ring[data-done] { background: var(--ok); border-color: var(--ok); }
+.urow__ring[data-done]::after {
+  content: ""; display: block; width: 9px; height: 5px; margin: 5px auto 0;
+  border-left: 1.8px solid #fff; border-bottom: 1.8px solid #fff; transform: rotate(-45deg);
+}
+.urow b { display: block; font: 500 13px/1.3 var(--font-text); }
+.urow small { display: block; font-size: 12px; color: var(--u-muted); }
+.unum { font-family: var(--font-mono); font-size: 13px; }
+.uchip {
+  font-size: 12px; padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+  background: var(--wait-tint); color: var(--wait);
+}
+.ground-inverse .uchip { background: #2b2620; color: #d9d3c8; }
+.uchip--done { background: var(--ok-tint); color: var(--ok-ink); }
+.ground-inverse .uchip--done { background: var(--ok-tint); color: var(--ok-ink); }
+.uchip--shield { background: #f6e8c8; color: #6b4a00; }
+.uchip--miss { background: var(--no-tint); color: var(--no-ink); }
+.ground-inverse .uchip--shield { background: #3a2e14; color: #f0cf84; }
+
+.uopen { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--u-bg); }
+.uopen__head { padding: 18px 24px 14px; border-bottom: 1px solid var(--u-line); }
+.uopen__title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.uopen__day { font-family: var(--font-mono); font-size: 13px; color: var(--u-muted); }
+.uopen__meta { margin-top: 6px; font-size: 12px; color: var(--u-muted); }
+.uopen__body { padding: 18px 24px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.ucal { display: grid; grid-template-columns: repeat(auto-fill, 15px); gap: 5px; justify-content: space-between; }
+.ucal i { display: block; width: 15px; height: 15px; border-radius: 3px; background: color-mix(in oklab, var(--u-ink) 8%, transparent); }
+.ucal i[data-on] { background: var(--ok); }
+.ucal i[data-shield] { background: #d79a2a; }
+.ucal i[data-today] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ok); }
+.ucal i[data-today][data-on] { background: var(--ok); }
+.umile { display: flex; flex-wrap: wrap; gap: 6px; }
+.umile span { font-family: var(--font-mono); font-size: 12px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--u-line); color: var(--u-muted); }
+.umile span[data-passed] { border-color: transparent; background: var(--ok-tint); color: var(--ok-ink); }
+.ground-inverse .umile span[data-passed] { background: #17362a; color: #8fdcab; }
+.uact { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.uact__btn {
+  position: relative; font: 500 13px/1 var(--font-text); padding: 11px 18px; border-radius: 999px;
+  background: var(--ok); color: #fff;
+}
+.uact__btn[data-press] { background: var(--ok-ink); }
+.uact__btn[data-state="shield"] { background: #f6e8c8; color: #6b4a00; }
+.uact__btn[data-press]::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--ok) 45%, transparent);
+}
+.uact__note { font-size: 12px; color: var(--u-muted); }
+
+.ucard {
+  background: var(--u-bg); border: 1px solid var(--u-border); border-radius: 14px;
+  box-shadow: 0 18px 40px -22px color-mix(in oklab, #0f0d0a 40%, transparent);
+  padding: 14px 16px;
+}
+.ucard__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.uline { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; font-size: 12.5px; line-height: 1.45; }
+.uline i {
+  flex: 0 0 16px; width: 16px; height: 16px; border-radius: 50%; margin-top: 1px;
+  display: grid; place-items: center; font: 600 11px/1 var(--font-text); font-style: normal;
+  background: var(--ok-tint); color: var(--ok-ink);
+}
+.uline i.warn { background: #f6e8c8; color: #6b4a00; }
+
+.uday { padding: 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.uday__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.uday__date { font-family: var(--font-mono); font-size: 12px; color: var(--u-muted); }
+.uweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.uweek div { text-align: center; font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--u-muted); }
+.uweek div b { display: block; margin-top: 8px; aspect-ratio: 1; border-radius: 6px; font-weight: 400; background: color-mix(in oklab, var(--u-ink) 8%, transparent); }
+.uweek div b[data-on] { background: var(--ok); }
+.uweek div b[data-shield] { background: #d79a2a; }
+.upanel { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.ustrip { display: flex; gap: 4px; align-items: center; }
+.ustrip i { display: block; flex: 1 1 auto; height: 22px; border-radius: 2px; background: color-mix(in oklab, var(--u-ink) 10%, transparent); }
+.ustrip i[data-on] { background: var(--ok); }
+.ustrip i[data-shield] { background: #d79a2a; }
+.ground-inverse .ucal i[data-shield], .ground-inverse .uweek div b[data-shield],
+.ground-inverse .ustrip i[data-shield] { background: #d79a2a; }
+
+/* the app frame — the product big */
+.app.ui {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r);
+  box-shadow: var(--u-shadow); overflow: hidden;
+}
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 112px;
+  background: linear-gradient(transparent, var(--u-bg)); pointer-events: none;
+}
+.app .uwin { border: 0; border-radius: 0; box-shadow: none; height: auto; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .uside { display: none; }
+  .app .uwin__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+/* pause disc */
+.pause {
+  position: absolute; right: 12px; bottom: 12px; z-index: 5;
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.pause svg { width: 12px; height: 12px; fill: currentColor; }
+.pause .ico-play { display: none; }
+.pause[aria-pressed="true"] .ico-play { display: block; }
+.pause[aria-pressed="true"] .ico-pause { display: none; }
+@media (max-width: 639px) { .pause { display: none; } }
+
+/* ─── two groups in one two-screen section ────────────────────────── */
+.g2 { display: grid; grid-template-rows: calc(100svh - var(--padt)) minmax(0, 1fr); }
+.g2 > :nth-child(2) { padding-top: var(--padt); }
+@media (max-width: 1279px) { .section-head { margin-bottom: var(--s-6); } }
+@media (max-width: 1023px) {
+  .g2 { display: flex; flex-direction: column; }
+  .g2 > div { flex: 1 1 auto; }
+  .g2 > :nth-child(2) { padding-top: var(--s-9); }
+}
+
+/* ─── pillars ──────────────────────────────────────────────────────── */
+#pillars .lead-pillar p { margin-top: var(--s-3); max-width: 36ch; }
+#pillars .lead-pillar .link { margin-top: var(--s-5); }
+#today .ui.app { margin-top: var(--s-7); }
+#pillars .lead-pillar > .panel { align-self: stretch; }
+
+/* ─── steps ────────────────────────────────────────────────────────── */
+
+
+/* ─── statement + the word-highlight moment ───────────────────────── */
+.t-statement {
+  font-size: var(--t-statement); line-height: 1.08; letter-spacing: var(--display-tracking-xl);
+  max-width: 26ch;
+}
+.t-statement em { font-style: normal; }
+.wh__w { color: color-mix(in oklab, var(--ink) 54%, var(--bg)); transition: color 240ms var(--ease); }
+.wh__w[data-lit] { color: var(--ink); }
+.wh__w[data-strong][data-lit] { color: var(--accent); }
+#discipline .statement-lead { margin-top: var(--s-6); font-size: var(--t-lead); line-height: 1.5; max-width: 46ch; }
+#discipline .grid { margin-top: var(--s-5); }
+#discipline .t-label { margin-bottom: var(--s-3); }
+#discipline .panel { align-self: stretch; }
+
+/* ─── the comb wall: a year of days you can actually touch ───────── */
+.combwall { display: flex; flex-direction: column; gap: var(--s-4); }
+.combwall__head { display: flex; flex-direction: column; gap: var(--s-2); }
+.combwall__count { font-size: var(--t-small); color: var(--muted); }
+.combwall__count b { font: 500 var(--t-card)/1 var(--font-display); color: var(--ok-ink); }
+.combwall__grid { display: flex; flex-direction: column; gap: 3px; }
+.combwall__row { display: flex; gap: 3px; }
+.combwall__row:nth-child(even) { margin-left: 15px; }
+.cw {
+  width: 28px; height: 32px; flex: 0 0 28px; padding: 0; border: 0; cursor: pointer;
+  background: var(--wait-tint);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: background-color 220ms var(--ease), transform 220ms var(--m-ease-enter);
+}
+.cw[data-on] { background: var(--ok); cursor: default; }
+.cw[data-shield] { background: var(--accent); cursor: default; }
+.cw[data-near] { transform: scale(1.12); }
+.cw[data-near]:not([data-on]):not([data-shield]) { background: color-mix(in oklab, var(--accent) 34%, var(--wait-tint)); }
+.cw[data-hot] { transform: scale(1.3); }
+.cw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@keyframes cwpop { 0% { transform: scale(.55); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) { .cw[data-just] { animation: cwpop 420ms var(--m-ease-enter); } }
+@media (prefers-reduced-motion: reduce) { .cw { transition: none; } .cw[data-near], .cw[data-hot] { transform: none; } }
+.combwall__note { color: var(--muted); }
+@media (max-width: 1023px) { .cw { width: 24px; height: 27px; flex: 0 0 24px; } .combwall__row:nth-child(even) { margin-left: 13px; } }
+@media (max-width: 639px) { .cw { width: 20px; height: 23px; flex: 0 0 20px; } .combwall__row:nth-child(even) { margin-left: 11px; } }
+
+/* ─── stories ──────────────────────────────────────────────────────── */
+.quote { margin: 0; display: flex; flex-direction: column; height: 100%; }
+.quote blockquote { margin: 0; font-size: var(--t-card); line-height: 1.5; flex: 1 1 auto; }
+.person { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); }
+.person__tile {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--bg); font: var(--display-weight) 16px/1 var(--font-display);
+}
+.person__name { display: block; font: 500 14px/1.35 var(--font-text); }
+.person__role { display: block; font-size: var(--t-small); color: var(--muted); line-height: 1.35; }
+.card__foot { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+#stories .card { padding: var(--s-6) var(--s-6) var(--s-7); }
+.card__foot .upanel { padding: 0; gap: 10px; }
+
+/* ─── the three jobs, and the coupon they pay ─────────────────────── */
+.quests { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+.quest {
+  position: relative; display: grid; align-items: center; gap: var(--s-4) var(--s-5);
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  padding: var(--s-5) var(--s-6); border-radius: var(--r-lg);
+  background: #fbfaf7; border: 1px solid var(--line);
+  transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quest:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+                 box-shadow: 0 12px 28px -18px color-mix(in oklab, var(--ink) 30%, transparent); }
+}
+.quest__cell {
+  width: 46px; height: 52px; display: grid; place-items: center; position: relative;
+  background: var(--wait-tint);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: background-color 260ms var(--ease);
+}
+.quest__tick { width: 16px; height: 9px; border-left: 2.4px solid transparent; border-bottom: 2.4px solid transparent;
+               transform: rotate(-45deg) scale(.4); opacity: 0;
+               transition: opacity 200ms var(--ease), transform 260ms var(--m-ease-enter); }
+.quest[data-done] .quest__cell { background: var(--ok); }
+.quest[data-done] .quest__tick { border-color: #fff; opacity: 1; transform: rotate(-45deg) scale(1); }
+.quest__n { position: absolute; top: var(--s-4); right: var(--s-5);
+            font: 500 var(--t-label)/1 var(--font-mono); color: var(--muted); }
+.quest__body h3 { margin-bottom: var(--s-2); }
+.quest__body p { max-width: 48ch; color: var(--muted); font-size: var(--t-small); line-height: 1.55; }
+.quest[data-done] .quest__body h3 { color: var(--ok-ink); }
+.quest__act { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.quest__act--field { gap: var(--s-2); }
+.quest__in {
+  height: 44px; min-width: 190px; padding: 0 var(--s-4); border-radius: var(--r-btn);
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font: 400 15px/1 var(--font-text);
+}
+.quest__in:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quest__say { font: 500 var(--t-small)/1 var(--font-text); color: var(--ok-ink); }
+.quests__note { margin-top: var(--s-5); color: var(--muted); }
+@media (max-width: 1023px) {
+  /* the job stacks: the cell and its number on one line, then the words, then the act */
+  .quest { grid-template-columns: 46px minmax(0, 1fr); align-items: start; gap: var(--s-4); }
+  .quest__cell { grid-area: 1 / 1; }
+  .quest__n { position: static; grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .quest__body { grid-area: 2 / 1 / 3 / 3; }
+  .quest__body p { max-width: none; }
+  .quest__act { grid-area: 3 / 1 / 4 / 3; width: 100%; }
+  .quest__act .btn { flex: 1 1 auto; }
+  .quest__in { min-width: 0; flex: 1 1 150px; }
+}
+@media (max-width: 639px) {
+  .quest { padding: var(--s-5); }
+}
+
+/* ─── the coupon the three jobs pay ───────────────────────────────── */
+.reward {
+  display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap;
+  margin-top: var(--s-5); padding: var(--s-5) var(--s-6); border-radius: var(--r-lg);
+  background: var(--ok-tint); border: 1px solid color-mix(in oklab, var(--ok) 32%, transparent);
+}
+.reward[hidden] { display: none; }
+.reward__flame { font-size: 30px; line-height: 1; margin: 0; flex: 0 0 auto; }
+.reward__say { flex: 1 1 320px; font-size: var(--t-body); line-height: 1.5; color: var(--ok-ink); margin: 0; }
+.reward__say b { font-weight: 500; }
+.reward__code { display: inline-flex; align-items: center; gap: var(--s-3); flex: 0 0 auto; }
+.reward__code code {
+  font: 500 18px/1 var(--font-mono); letter-spacing: .06em; padding: 12px 16px;
+  border-radius: var(--r-sm); background: var(--bg); border: 1px dashed var(--ok);
+  color: var(--ok-ink); user-select: all;
+}
+.reward .btn { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reward__flame { animation: flicker 1.6s ease-in-out infinite; }
+  .reward { animation: rwin 480ms var(--m-ease-enter) both; }
+}
+@keyframes rwin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ─── the phones ────────────────────────────────────────────────────── */
+.apps__wrap { display: flex; flex-direction: column; align-items: center; justify-content: center;
+               text-align: center; height: 100%; gap: var(--s-5); }
+.apps__h { max-width: none; white-space: nowrap; }
+@media (max-width: 719px) { .apps__h { white-space: normal; } }
+.apps__lead { max-width: 46ch; color: var(--muted); margin: 0; }
+
+
+/* ─── the day controls on the app window ───────────────────────────── */
+.daynav { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); }
+.daynav__b {
+  width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--u-line); background: var(--u-bg);
+  color: var(--u-ink); cursor: pointer; padding: 0;
+}
+.daynav__b svg { width: 14px; height: 14px; }
+.daynav__b:disabled { opacity: .35; cursor: default; }
+.daynav__row { display: flex; gap: 4px; flex: 1 1 auto; }
+.daynav__d {
+  flex: 1 1 0; min-width: 0; padding: 5px 2px 6px; border-radius: 9px; cursor: pointer;
+  border: 1px solid transparent; background: transparent; color: var(--u-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit;
+  transition: background-color var(--m-in) var(--ease), color var(--m-in) var(--ease);
+}
+.daynav__d span { font-family: var(--font-mono); font-size: 11px; }
+.daynav__d b { font: 500 13px/1 var(--font-text); }
+@media (hover: hover) and (pointer: fine) { .daynav__d:hover { background: var(--u-surface); color: var(--u-ink); } }
+.daynav__d[aria-selected="true"] { background: var(--ok-tint); color: var(--ok-ink); border-color: transparent; }
+.daynav__d[data-miss] b::after {
+  content: ""; display: block; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--no); margin: 2px auto 0;
+}
+
+/* ─── the streak flame ─────────────────────────────────────────────── */
+.flame { display: inline-block; font-size: .8em; transform-origin: 50% 85%; }
+.nowrap { white-space: nowrap; }
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); opacity: .92; }
+  50%      { transform: scale(1.14) rotate(3deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flame { animation: flicker 1.9s ease-in-out infinite; }
+}
+
+/* ─── the reward the board hands out ───────────────────────────────── */
+.reward {
+  display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap;
+  margin: 0; padding: var(--s-4) var(--s-5);
+  background: var(--ok-tint); border-top: 1px solid color-mix(in oklab, var(--ok) 32%, transparent);
+}
+.reward[hidden] { display: none; }
+.reward__flame { font-size: 26px; line-height: 1; margin: 0; flex: 0 0 auto; }
+.reward__say { flex: 1 1 320px; font-size: var(--t-small); line-height: 1.5; color: var(--ok-ink); margin: 0; }
+.reward__say b { font-weight: 500; }
+.reward__code { display: inline-flex; align-items: center; gap: var(--s-3); flex: 0 0 auto; }
+.reward__code code {
+  font: 500 16px/1 var(--font-mono); letter-spacing: .04em; padding: 11px 14px;
+  border-radius: var(--r-sm); background: var(--bg); border: 1px dashed var(--ok);
+  color: var(--ok-ink); user-select: all;
+}
+.reward .btn { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reward__flame { animation: flicker 1.6s ease-in-out infinite; }
+  .reward { animation: rwin 420ms var(--m-ease-enter) both; }
+}
+@keyframes rwin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ─── the bee's own tracker ────────────────────────────────────────── */
+.hive__text p + p { margin-top: var(--s-4); }
+.hive__note { color: var(--muted); font-size: var(--t-small); margin-top: var(--s-6); }
+.beefacts { margin: var(--s-7) 0 0; display: flex; flex-direction: column; gap: var(--s-4); }
+@media (max-width: 639px) {
+  .beefacts div { grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-3); }
+  .beefacts dt { font-size: 28px; }
+  .hive__board { margin-top: var(--s-6); }
+}
+.beefacts div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--s-4); align-items: baseline; }
+.beefacts dt { white-space: nowrap; }
+.beefacts dt { font: 500 var(--t-stat)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+.beefacts dd { margin: 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+@media (min-width: 1024px) { #hive > .wrap { display: flex; flex-direction: column; justify-content: center; } }
+.hive__board { position: relative; align-self: center; }
+.hive__bee {
+  position: absolute; top: -30px; left: calc(100% + 10px); font-size: 28px; line-height: 1; z-index: 2;
+  pointer-events: none; will-change: transform;
+}
+@keyframes beepath {
+  0%   { transform: translate(0, 0) rotate(8deg); }
+  18%  { transform: translate(14px, 60px) rotate(-7deg); }
+  36%  { transform: translate(-2px, 180px) rotate(9deg); }
+  54%  { transform: translate(18px, 300px) rotate(-5deg); }
+  72%  { transform: translate(0, 430px) rotate(10deg); }
+  86%  { transform: translate(16px, 230px) rotate(-8deg); }
+  100% { transform: translate(0, 0) rotate(8deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hive__bee { animation: beepath 13s ease-in-out infinite; }
+}
+.hive__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.hjob {
+  position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center; gap: var(--s-4);
+  padding: var(--s-4) var(--s-5); border-radius: var(--r-md);
+  background: #fbfaf7; border: 1px solid var(--line);
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.hjob__tick {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 28%, transparent);
+}
+.hjob[data-done] .hjob__tick { background: var(--ok); border-color: var(--ok); }
+.hjob[data-done] .hjob__tick::after {
+  content: ""; display: block; width: 10px; height: 5px; margin: 5px auto 0;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg);
+}
+.hjob__name { font: 500 var(--t-card)/1.3 var(--font-display); letter-spacing: var(--display-tracking); }
+.hjob__state {
+  font-size: var(--t-label); font-family: var(--font-mono);
+  padding: 5px 10px; border-radius: 999px; background: var(--wait-tint); color: var(--wait);
+}
+.hjob[data-done] .hjob__state { background: var(--ok-tint); color: var(--ok-ink); }
+.hjob__why {
+  grid-column: 2 / -1; grid-row: 2; font-size: var(--t-small); line-height: 1.5; color: var(--muted);
+  max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height 240ms var(--ease), opacity 180ms var(--ease), margin-top 240ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hjob:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--ok) 45%, transparent); box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--ink) 22%, transparent); }
+}
+.hjob:hover .hjob__why, .hjob:focus-visible .hjob__why { max-height: 4em; opacity: 1; margin-top: var(--s-2); }
+.hjob:not([data-done]) { border-style: dashed; }
+.hive__foot { margin-top: var(--s-5); font-size: var(--t-small); color: var(--muted); }
+.hive__foot b { color: var(--ink); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .hjob__why { max-height: none; opacity: 1; margin-top: var(--s-2); }
+}
+
+/* ─── the hive board ───────────────────────────────────────────────── */
+.league__lead { margin-top: var(--s-4); max-width: 42ch; }
+#league .t-label { margin-bottom: var(--s-3); }
+#league .rows { margin-top: var(--s-7); }
+#league .panel { --p-h: auto; }
+.lb { grid-template-columns: 62px minmax(0, 1fr) auto auto; }
+.lb__who { display: inline-flex; align-items: center; gap: 8px; }
+.lb__n { font: 500 12px/1 var(--font-mono); color: var(--u-muted); min-width: 10px; }
+.lb__pic {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font: 500 11px/1 var(--font-text); letter-spacing: .02em;
+  background: #d9d3c8; color: #2b2620; flex: 0 0 30px;
+}
+.lb__pic::after { content: attr(data-ini); }
+.lb[data-rank="1"] .lb__pic { background: #1d7a45; color: #fff; box-shadow: 0 0 0 2px var(--ok-tint); }
+.lb[data-rank="2"] .lb__pic { background: #2f6f8f; color: #fff; }
+.lb[data-rank="3"] .lb__pic { background: #8a5a00; color: #fff; }
+.lb[data-rank="4"] .lb__pic { background: var(--u-ink); color: var(--u-bg); }
+.lb[data-rank="5"] .lb__pic { background: #7a5c86; color: #fff; }
+.lb[data-rank="6"] .lb__pic { background: #a8503f; color: #fff; }
+.lb[data-rank="7"] .lb__pic { background: #46705c; color: #fff; }
+.lb[data-rank="8"] .lb__pic { background: #6b6f86; color: #fff; }
+.lb[data-rank="1"] .lb__n, .lb[data-rank="2"] .lb__n, .lb[data-rank="3"] .lb__n { color: var(--ok-ink); }
+
+/* ─── the store marks ──────────────────────────────────────────────── */
+.apps__marks { display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: center; margin-top: var(--s-5); }
+.storemark {
+  display: inline-flex; align-items: center; gap: var(--s-4);
+  padding: var(--s-7) var(--s-9); border-radius: var(--r-lg);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left;
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .storemark:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--ink) 28%, transparent); }
+}
+@media (max-width: 1023px) { .storemark { padding: var(--s-6) var(--s-7); } }
+@media (max-width: 639px) { .apps__wrap h2 { font-size: 26px; } .storemark { padding: var(--s-5); width: 100%; } .storemark span { font-size: 20px; } }
+.storemark svg { width: 44px; height: 44px; flex: 0 0 44px; }
+.storemark span { display: flex; flex-direction: column; gap: 3px; font: 500 24px/1.15 var(--font-display); letter-spacing: var(--display-tracking); }
+.storemark small { font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
+
+/* ─── the bee crossing the footer ──────────────────────────────────── */
+.foot-bee {
+  position: absolute; left: 0; bottom: 18%; font-size: 20px; line-height: 1;
+  z-index: 0; opacity: .5; pointer-events: none; will-change: transform;
+}
+@keyframes footfly {
+  0%   { transform: translate(-6vw, 0) rotate(6deg); }
+  20%  { transform: translate(20vw, -26px) rotate(-4deg); }
+  45%  { transform: translate(48vw, 14px) rotate(8deg); }
+  70%  { transform: translate(74vw, -18px) rotate(-6deg); }
+  100% { transform: translate(106vw, 6px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foot-bee { animation: footfly 26s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .foot-bee { left: 12%; } }
+
+/* ─── pricing ──────────────────────────────────────────────────────── */
+.card--plan.is-featured {
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, var(--bg)) 0%, var(--bg) 46%);
+  box-shadow: 0 18px 44px -28px color-mix(in oklab, var(--accent) 60%, transparent);
+}
+.card--plan.is-featured .plan-name { color: #6b4a00; }
+.plan-flag {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: .02em;
+  padding: 6px 10px; border-radius: 999px; margin-bottom: var(--s-3);
+  background: var(--accent); color: #fff;
+}
+.card--plan .plan-name { font: 500 20px/1.2 var(--font-display); letter-spacing: var(--display-tracking); }
+.card--plan .plan-who { font-size: var(--t-small); color: var(--muted); margin-top: var(--s-1); }
+.card--plan .price {
+  font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-stat);
+  letter-spacing: var(--display-tracking); line-height: 1.1; margin-top: var(--s-3);
+}
+.card--plan .price small { font-family: var(--font-text); font-size: var(--t-small); font-weight: 400; color: var(--muted); }
+.card--plan .plan-bill { margin-top: var(--s-2); }
+.card--plan .btn { margin-top: var(--s-4); width: 100%; }
+.card--plan .plan-list { margin-top: var(--s-5); }
+.card--plan { padding-bottom: var(--s-7); }
+#pricing .included { margin-top: var(--s-6); }
+#pricing .included .rows { margin-top: var(--s-3); }
+#pricing .price-aside .panel { margin-top: var(--s-6); }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  #pillars, #how, #stories, #pricing { --h: 2 !important; }
+  #pricing .price-aside { grid-column: 1 / -1; }
+  #pricing .card--plan { grid-column: 1 / -1; }
+  #stories .card__foot { margin-top: auto; }
+  #stories .card { padding: var(--s-7); }
+  #stories .card__foot { margin-top: var(--s-7); padding-top: var(--s-6); }
+  /* the stacked panels keep to the rows that fit the screen they share */
+  #pillars .lead-pillar .urow:nth-of-type(n+8) { display: none; }
+  #pillars .card .urow:nth-of-type(n+6) { display: none; }
+  #how .panel .urow:nth-of-type(n+6) { display: none; }
+  #discipline .panel .urow:nth-of-type(n+5) { display: none; }
+  #pricing .price-aside .urow:nth-of-type(n+6) { display: none; }
+}
+@media (max-width: 639px) {
+  #discipline .rows li, #pricing .rows li { padding: var(--s-2) 0; }
+  #pillars .lead-pillar .urow:nth-of-type(n+4) { display: none; }
+  #pillars .card .urow:nth-of-type(n+3) { display: none; }
+  #how .panel .urow:nth-of-type(n+3) { display: none; }
+  #stories .card { padding: var(--s-6); }
+  #stories .card__foot { margin-top: var(--s-6); padding-top: var(--s-6); }
+  #stories .ustrip i { height: 34px; }
+  #stories .quote blockquote { line-height: 1.6; }
+  #discipline .panel .urow:nth-of-type(n+2) { display: none; }
+  #discipline .panel .umile { display: none; }
+  #discipline .statement-lead { margin-top: var(--s-5); }
+  #discipline .grid { margin-top: var(--s-5); }
+  #discipline .t-statement { font-size: 34px; }
+  #pricing .price-aside .urow:nth-of-type(n+3) { display: none; }
+}
+
+/* ─── close + footer ──────────────────────────────────────────────── */
+footer.closing > .wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-9); }
+.closing__cta h2 { max-width: none; }
+@media (min-width: 900px) { .closing__cta h2 { white-space: nowrap; } }
+.closing__cta .t-small { margin-top: var(--s-3); }
+.closing__cta .btn--xl { margin-top: var(--s-6); }
+.footer__brand {
+  display: flex; align-items: center; gap: var(--s-3); font-family: var(--font-display);
+  font-weight: var(--display-weight); font-size: 48px; letter-spacing: var(--display-tracking-xl);
+}
+.footer__brand .mark { width: 40px; height: 40px; }
+.footer__col h3 {
+  font-size: var(--t-label); font-family: var(--font-mono); font-weight: 500;
+  color: var(--muted); letter-spacing: 0; margin-bottom: var(--s-3);
+}
+.footer__col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.footer__col a { text-decoration: none; position: relative; }
+.footer__col a::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: -3px; height: 1px;
+  background: currentColor; transition: right var(--m-in) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .footer__col a:hover::after { right: 0; } }
+.footer__legal {
+  display: flex; align-items: center; gap: var(--s-5); flex-wrap: wrap;
+  padding-top: var(--s-5); padding-bottom: var(--s-7); border-top: 1px solid var(--line);
+  font-size: var(--t-small); color: var(--muted);
+}
+.footer__dir { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); }
+@media (max-width: 639px) {
+  #pillars .lead-pillar > div > .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .nav__logo { min-height: 44px; }
+  .footer__col ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; gap: 0; }
+  .footer__col a { display: flex; align-items: center; min-height: 44px; }
+  footer.closing > .wrap { gap: var(--s-5); }
+  .closing__cta h2 { font-size: 24px; }
+  .footer__dir { gap: var(--s-5); }
+  .footer__grid { gap: var(--s-4) 12px; }
+  .footer__legal { padding-top: var(--s-4); }
+  .footer__brand { font-size: 26px; }
+  .footer__brand .mark { width: 26px; height: 26px; }
+  .btn--xl { height: 48px; font-size: 18px; }
+}
+
+/* ─── the hero's entrance ─────────────────────────────────────────── */
+html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
+@keyframes m-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes m-settle { from { transform: scale(.98); } to { transform: none; } }
+.hero.is-entering .hero__text > *, .hero.is-entered .hero__text > * { animation: m-rise 560ms var(--m-ease-enter) both; }
+.hero.is-entering h1, .hero.is-entered h1 { animation-duration: 700ms; }
+.hero.is-entering .hero__lead, .hero.is-entered .hero__lead { animation-delay: 220ms; }
+.hero.is-entering .btn-row, .hero.is-entered .btn-row { animation-delay: 300ms; }
+.hero.is-entering .hero__proof, .hero.is-entered .hero__proof { animation-delay: 360ms; }
+.hero.is-entering .hero__art, .hero.is-entered .hero__art { animation: m-settle 900ms var(--m-ease-enter) both; }
+
+/* ─── card loops ───────────────────────────────────────────────────── */
+.is-looping [data-step] { transition: opacity 280ms var(--ease), transform 280ms var(--ease); }
+.is-looping [data-step]:not([data-on]) { opacity: .42; transform: translateY(6px); }
+
+/* ─── reduced motion, phones ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .hero__text > * { opacity: 1 !important; }
+  .is-looping [data-step]:not([data-on]) { opacity: 1; transform: none; }
+  .wh__w { color: var(--ink) !important; }
+  .wh__w[data-strong] { color: var(--accent) !important; }
+  .pause { display: none; }
+}
+@media (max-width: 639px) {
+  main > .section, footer.closing { height: calc(var(--hm, var(--h, 1)) * 100lvh); }
+  .g2 { grid-template-rows: none; }
+  .wh__w { color: var(--ink); }
+  .wh__w[data-strong] { color: var(--accent); }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
+</head>
+<body>
+
+<header class="nav nav--centre">
+  <div class="wrap">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Beescipline</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a class="nav__link" href="#today">Habits</a>
+      <a class="nav__link" href="#hive">Hive</a>
+      <a class="nav__link" href="#stories">People</a>
+      <a class="nav__link" href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#pricing">Start building streaks</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet">
+  <div class="wrap">
+    <a href="#today">Habits</a>
+    <a href="#hive">Hive</a>
+    <a href="#how">How it works</a>
+    <a href="#stories">People</a>
+    <a href="#pricing">Pricing</a>
+    <a class="btn btn--primary" href="#pricing">Start building streaks</a>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ─── hero: collage ─────────────────────────────────────────── -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <!-- Comb Drift: the hero's generative ground (generative/COMB-DRIFT.md).
+         One seed, one artwork: change data-weave-seed to change the weave. -->
+    <canvas class="hero-weave" data-weave-seed="7301" aria-hidden="true"></canvas>
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">A habit tracker built on daily streaks</h1>
+        <p class="hero__lead">Beescipline asks for one check-in a day. It counts the streak, spends a shield on the day you miss and marks every milestone.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#pricing">Start building streaks</a>
+          <a class="btn btn--secondary" href="#how">See how it works</a>
+        </div>
+        <p class="hero__proof">🐝 Free to start. Pro is $6 a month.</p>
+      </div>
+
+      <div class="hero__art span-6 start-7 bg-topglow ui" data-visual data-clip>
+        <div class="ly-piece ly-piece--main" role="img" aria-label="The Beescipline window on a Tuesday: ten habits in today's list, five checked in, one kept by a shield">
+          <div class="uwin">
+            <div class="uwin__bar"><span class="uwin__dots"><i></i><i></i><i></i></span><span>Beescipline &middot; Tuesday 2 December</span></div>
+            <div class="uwin__body">
+              <div class="uside">
+                <span class="is-on"><i></i>Today</span>
+                <span><i></i>Habits</span>
+                <span><i></i>Streaks</span>
+                <span><i></i>Shields</span>
+                <span><i></i>Milestones</span>
+                <span class="uside__label">Lists</span>
+                <span><i></i>Mornings</span>
+                <span><i></i>Evenings</span>
+              </div>
+              <div class="umain">
+                <div class="umain__head"><p class="u-h">Today</p><span class="ubtn">Check in all</span></div>
+                <div class="utabs"><span class="is-on">All 10</span><span>Done 5</span><span>Open 4</span><span>Shielded 1</span></div>
+                <div class="urows" data-fit>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Morning run</b><small>Every day &middot; 06:40</small></div><span class="unum">212</span><span class="uchip uchip--done">Checked in</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Read 20 pages</b><small>Every day &middot; 21:00</small></div><span class="unum">96</span><span class="uchip uchip--done">Checked in</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Write 200 words</b><small>Monday to Saturday</small></div><span class="unum">133</span><span class="uchip uchip--done">Checked in</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Piano, 25 minutes</b><small>Monday, Wednesday, Friday</small></div><span class="unum">18</span><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Stretch, 10 minutes</b><small>Every day &middot; 22:15</small></div><span class="unum">64</span><span class="uchip uchip--shield">Shield spent</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Cold shower</b><small>Monday to Friday</small></div><span class="unum">41</span><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Make the bed</b><small>Every day</small></div><span class="unum">301</span><span class="uchip uchip--done">Checked in</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Swim</b><small>Tuesday, Thursday</small></div><span class="unum">29</span><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>No phone after 22:00</b><small>Every day</small></div><span class="unum">7</span><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Water the plants</b><small>Sunday</small></div><span class="unum">11</span><span class="uchip uchip--done">Checked in</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ly-piece ly-piece--note ucard" role="img" aria-label="A card: the morning run checked in at 06:48, no shield needed, day 213 reached" data-loop="hero" data-loop-hold="1400" data-loop-gap="600">
+          <div class="ucard__row"><p class="u-h5">Morning run</p><span class="uchip uchip--done" data-step>Day 213</span></div>
+          <div class="uline" data-step><i>&check;</i><span>Checked in at <b>06:48</b></span></div>
+          <div class="uline" data-step><i class="warn">!</i><span>No shield needed this week</span></div>
+          <div class="uline" data-step><i>&check;</i><span>Next milestone at <b>day 365</b></span></div>
+        </div>
+        <button class="pause" type="button" aria-pressed="false" aria-label="Pause the streak card">
+          <svg class="ico-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1"/><rect x="7.5" y="1" width="3" height="10" rx="1"/></svg>
+          <svg class="ico-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10.5 6 3 10.5z"/></svg>
+        </button>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ─── the three stages, scrubbed to the scroll ────────────────── -->
+  <section class="section stages" id="stages" aria-labelledby="stages-h">
+    <div class="wrap stages__sticky">
+      <div class="stages__grid">
+        <div class="stages__text">
+          <h2 id="stages-h">Three shapes one habit takes</h2>
+          <ol class="stages__list">
+            <li class="stage is-on" data-stage="0">
+              <p class="t-label">Stage 1</p>
+              <h3>Daily habit check-ins</h3>
+              <p>One tap, once a day. The shape holds its surface for as long as you keep answering.</p>
+            </li>
+            <li class="stage" data-stage="1">
+              <p class="t-label">Stage 2</p>
+              <h3>Streak protection</h3>
+              <p>A missed day spends a shield. The shape ridges over and bends, and the count carries on.</p>
+            </li>
+            <li class="stage" data-stage="2">
+              <p class="t-label">Stage 3</p>
+              <h3>Discipline milestones</h3>
+              <p>Day 7, 30, 100, 365. The shape hardens into facets you can count from across the room.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="stages__orb">
+          <span class="stages__still" aria-hidden="true"></span>
+          <canvas data-orb role="img" aria-label="A glowing amber form that changes shape at each stage: a smooth drop for daily check-ins, a ridged shell for streak protection, a faceted crystal for milestones"></canvas>
+        </div>
+      </div>
+      <div class="stages__rail" aria-hidden="true"><i data-rail="0"></i><i data-rail="1"></i><i data-rail="2"></i></div>
+    </div>
+  </section>
+
+  <!-- ─── app-frame: the product big ───────────────────────────────── -->
+  <section class="section bg-ruled" id="today" style="--h: 1">
+    <div class="wrap stack">
+      <div class="grid">
+        <h2 class="span-5">Every habit and every day in one window</h2>
+        <p class="span-6 start-7 measure">Your habits sit in one list with the streak each one is on. Open one to see every day you closed, the shields you spent and the next milestone. <a class="link" href="#discipline">Read the milestones</a></p>
+      </div>
+      <div class="ui app fill" data-visual role="img" aria-label="The Beescipline window: ten habits in a list with the morning run open beside it on day 212 and its check-in button">
+        <div class="app__pane app__pane--list" data-clip>
+          <div class="uwin">
+            <div class="uwin__body">
+              <div class="uside">
+                <span class="is-on"><i></i>Habits</span>
+                <span><i></i>Today</span>
+                <span><i></i>Streaks</span>
+                <span><i></i>Shields</span>
+                <span><i></i>Milestones</span>
+                <span class="uside__label">Lists</span>
+                <span><i></i>Mornings</span>
+                <span><i></i>Evenings</span>
+              </div>
+              <div class="umain">
+                <div class="umain__head"><p class="u-h">Habits</p><span class="ubtn">New habit</span></div>
+                <div class="utabs"><span class="is-on">All 10</span><span>Done 5</span><span>Open 4</span></div>
+                <div class="urows" data-fit>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Morning run</b><small>Every day &middot; 06:40</small></div><span class="unum">212</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Write 200 words</b><small>Monday to Saturday</small></div><span class="unum">133</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Read 20 pages</b><small>Every day &middot; 21:00</small></div><span class="unum">96</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Stretch, 10 minutes</b><small>Every day &middot; 22:15</small></div><span class="unum">64</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Cold shower</b><small>Monday to Friday</small></div><span class="unum">41</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Swim</b><small>Tuesday, Thursday</small></div><span class="unum">29</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Piano, 25 minutes</b><small>Monday, Wednesday, Friday</small></div><span class="unum">18</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Water the plants</b><small>Sunday</small></div><span class="unum">11</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>No phone after 22:00</b><small>Every day</small></div><span class="unum">7</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Make the bed</b><small>Every day</small></div><span class="unum">301</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Walk after lunch</b><small>Monday to Friday</small></div><span class="unum">3</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Call home</b><small>Sunday</small></div><span class="unum">22</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Tidy the bench</b><small>Friday</small></div><span class="unum">9</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="uopen" data-days>
+            <div class="uopen__head">
+              <div class="uopen__title"><p class="u-h u-h--lg">Morning run</p><span class="uopen__day" data-day-count>Day 213</span></div>
+              <p class="uopen__meta" data-day-meta>Tuesday 2 December &middot; checked in at 06:48</p>
+              <div class="daynav">
+                <button class="daynav__b" type="button" data-day-prev aria-label="Show the day before">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="daynav__row" role="tablist" aria-label="Pick a day">
+                  <button class="daynav__d" type="button" role="tab" data-day="0" aria-selected="false"><span>Fri</span><b>28</b></button>
+                  <button class="daynav__d" type="button" role="tab" data-day="1" aria-selected="false"><span>Sat</span><b>29</b></button>
+                  <button class="daynav__d" type="button" role="tab" data-day="2" aria-selected="false"><span>Sun</span><b>30</b></button>
+                  <button class="daynav__d" type="button" role="tab" data-day="3" aria-selected="false"><span>Mon</span><b>1</b></button>
+                  <button class="daynav__d" type="button" role="tab" data-day="4" aria-selected="true"><span>Tue</span><b>2</b></button>
+                </div>
+                <button class="daynav__b" type="button" data-day-next aria-label="Show the next day">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="uopen__body">
+              <div class="ucal" data-day-cal aria-hidden="true"></div>
+              <div class="umile">
+                <span data-passed>Day 7</span><span data-passed>Day 30</span><span data-passed>Day 100</span><span data-passed>Day 200</span><span>Day 365</span><span>Day 1000</span>
+              </div>
+              <div class="uact">
+                <span class="uact__btn" data-day-state>Checked in</span>
+                <span class="uact__note" data-day-note>Closed at 06:48</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── the bee's own tracker ─────────────────────────────────── -->
+  <section class="section hive" id="hive" style="--h: 1; --hm: 2" aria-labelledby="hive-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 hive__text">
+          <p class="t-label">Be like a bee</p>
+          <h2 id="hive-h">The bee keeps a list too</h2>
+          <p>A worker bee lives six weeks and does the same jobs in the same order, every day,
+          without a word of encouragement. Nobody reminds her. She just closes the day.</p>
+          <dl class="beefacts">
+            <div><dt>6 weeks</dt><dd>A summer worker's whole life, every day of it spoken for</dd></div>
+            <div><dt>120&deg;</dt><dd>The angle of every wall she builds, without measuring once</dd></div>
+            <div><dt>1,300</dt><dd>Feeds a nurse bee makes in a day, to the same few mouths</dd></div>
+          </dl>
+          <p class="hive__note">Hover a job to see how she does it.</p>
+        </div>
+
+        <div class="span-6 start-7 hive__board" data-hive>
+          <span class="hive__bee" data-bee aria-hidden="true">🐝</span>
+          <ul class="hive__list">
+            <li class="hjob" data-done tabindex="0">
+              <span class="hjob__tick" aria-hidden="true"></span>
+              <span class="hjob__name">Clean the cell</span>
+              <span class="hjob__state">Done</span>
+              <span class="hjob__why">Day 1 to 3. Her first job is scrubbing the room she was born in.</span>
+            </li>
+            <li class="hjob" data-done tabindex="0">
+              <span class="hjob__tick" aria-hidden="true"></span>
+              <span class="hjob__name">Feed the brood</span>
+              <span class="hjob__state">Done</span>
+              <span class="hjob__why">Day 4 to 11. About 1,300 visits a day to the same few mouths.</span>
+            </li>
+            <li class="hjob" data-done tabindex="0">
+              <span class="hjob__tick" aria-hidden="true"></span>
+              <span class="hjob__name">Build the comb</span>
+              <span class="hjob__state">Done</span>
+              <span class="hjob__why">Day 12 to 17. Six walls, 120 degrees apart, every single time.</span>
+            </li>
+            <li class="hjob" data-done tabindex="0">
+              <span class="hjob__tick" aria-hidden="true"></span>
+              <span class="hjob__name">Guard the door</span>
+              <span class="hjob__state">Done</span>
+              <span class="hjob__why">Day 18 to 21. She checks every bee that lands, all day.</span>
+            </li>
+            <li class="hjob" tabindex="0">
+              <span class="hjob__tick" aria-hidden="true"></span>
+              <span class="hjob__name">Fly for nectar</span>
+              <span class="hjob__state">Open</span>
+              <span class="hjob__why">Day 22 on. Ten flights today, and she has eight to go.</span>
+            </li>
+          </ul>
+          <p class="hive__foot"><b>4 of 5 closed.</b> One job left, and she will close it before dark.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── how it works: the steps on the dark band ────────────────── -->
+  <section class="section ground-inverse" id="how" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Three steps to your first <span class="nowrap">streak <span class="flame" aria-hidden="true">🔥</span></span></h2>
+        <p>Set up in an afternoon. The first milestone is a week away. <a class="link" href="#pricing">See the two plans</a></p>
+      </div>
+      <div class="grid">
+        <article class="card span-4">
+          <span class="step-num">Step 1</span>
+          <h3>Name your habits</h3>
+          <p>Write each one, pick its days and the hour it asks.</p>
+          <div class="panel frame panel--lit ui" data-clip role="img" aria-label="A habit being named: morning run, every day, asks at 06:40">
+            <div class="uday">
+              <div class="uday__head"><p class="u-h5">New habit</p><span class="uday__date">Draft</span></div>
+              <div class="urows" data-fit>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>Morning run</b><small>Name</small></div></div>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>Every day</b><small>Days it runs</small></div></div>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>06:40</b><small>When it asks</small></div></div>
+                <div class="urow"><span class="urow__ring"></span><div><b>Mornings</b><small>List</small></div></div>
+              
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Reminder</b><small>On</small></div></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Shield</b><small>Allowed</small></div></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Starts</b><small>Tomorrow</small></div></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>First milestone</b><small>Day 7</small></div></div></div>
+            </div>
+          </div>
+        </article>
+        <article class="card span-4">
+          <span class="step-num">Step 2</span>
+          <h3>Check in on every habit</h3>
+          <p>One tap a habit, before midnight on every day it runs.</p>
+          <div class="panel frame panel--lit ui" data-clip role="img" aria-label="Today's check-ins, three of five done, with Saturday kept by a shield">
+            <div class="uday">
+              <div class="uday__head"><p class="u-h5">Today</p><span class="uday__date">3 of 5 done</span></div>
+              <div class="uweek" aria-hidden="true">
+                <div>Mon<b data-on></b></div><div>Tue<b data-on></b></div><div>Wed<b data-on></b></div>
+                <div>Thu<b data-on></b></div><div>Fri<b data-on></b></div><div>Sat<b data-shield></b></div><div>Sun<b data-on></b></div>
+              </div>
+              <div class="urows" data-fit>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>Morning run</b><small>06:48</small></div><span class="uchip uchip--done">Done</span></div>
+                <div class="urow"><span class="urow__ring"></span><div><b>Read 20 pages</b><small>Asks at 21:00</small></div><span class="uchip">Open</span></div>
+              
+                  <div class="urow"><span class="urow__ring"></span><div><b>Piano, 25 minutes</b><small>Asks at 19:00</small></div><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Write 200 words</b><small>08:12</small></div><span class="uchip uchip--done">Done</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Make the bed</b><small>07:05</small></div><span class="uchip uchip--done">Done</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Stretch, 10 minutes</b><small>Asks at 22:15</small></div><span class="uchip">Open</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>No phone after 22:00</b><small>Closes at midnight</small></div><span class="uchip">Open</span></div></div>
+            </div>
+          </div>
+        </article>
+        <article class="card span-4">
+          <span class="step-num">Step 3</span>
+          <h3>Watch a habit's streak grow</h3>
+          <p>Each closed day adds one to the streak.</p>
+          <div class="panel frame panel--lit ui" data-clip role="img" aria-label="The morning run calendar on day 213, with day 100 and day 200 marked and day 365 next">
+            <div class="uday">
+              <div class="uday__head"><p class="u-h5">Morning run</p><span class="uday__date">Day 213</span></div>
+              <div class="ucal" aria-hidden="true">
+                <i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i>
+                <i data-on></i><i data-on></i><i data-on></i><i data-shield></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i>
+                <i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-today data-on></i><i></i>
+              </div>
+              <div class="umile"><span data-passed>Day 100</span><span data-passed>Day 200</span><span>Day 365</span></div>
+              <div class="urows" data-fit>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>Day 200</b><small>Passed 19 November</small></div></div>
+                <div class="urow"><span class="urow__ring"></span><div><b>Day 365</b><small>152 days to go</small></div></div>
+              
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Day 7</b><small>Passed 11 May</small></div><span class="uchip uchip--done">Marked</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Day 30</b><small>Passed 3 June</small></div><span class="uchip uchip--done">Marked</span></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Day 100</b><small>Passed 12 August</small></div><span class="uchip uchip--done">Marked</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Day 500</b><small>287 days to go</small></div><span class="uchip">Later</span></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Day 1000</b><small>787 days to go</small></div><span class="uchip">Later</span></div></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── a board you can try ─────────────────────────────────────── -->
+  <section class="section" id="demo" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Three jobs, and the hive pays you back</h2>
+        <p>Worker bees are paid in the hive's survival. You get something plainer: close
+        these three and 10% comes off your first month of Pro.</p>
+      </div>
+
+      <ol class="quests" data-quests>
+        <li class="quest" data-quest="share">
+          <span class="quest__cell" aria-hidden="true"><span class="quest__tick"></span></span>
+          <span class="quest__n" aria-hidden="true">01</span>
+          <div class="quest__body">
+            <h3>Tell one friend</h3>
+            <p>A habit is easier to keep when somebody knows about it. Send them the link.</p>
+          </div>
+          <div class="quest__act">
+            <button class="btn btn--secondary" type="button" data-share>Share the link</button>
+            <span class="quest__say" data-say hidden>Link copied</span>
+          </div>
+        </li>
+
+        <li class="quest" data-quest="follow">
+          <span class="quest__cell" aria-hidden="true"><span class="quest__tick"></span></span>
+          <span class="quest__n" aria-hidden="true">02</span>
+          <div class="quest__body">
+            <h3>Follow the hive</h3>
+            <p>One post a week: what people are keeping, and what finally made it stick.</p>
+          </div>
+          <div class="quest__act">
+            <a class="btn btn--secondary" href="mailto:hello@beescipline.example?subject=Follow%20the%20hive"
+               data-follow>Follow us</a>
+          </div>
+        </li>
+
+        <li class="quest" data-quest="habit">
+          <span class="quest__cell" aria-hidden="true"><span class="quest__tick"></span></span>
+          <span class="quest__n" aria-hidden="true">03</span>
+          <div class="quest__body">
+            <h3>Name your first habit</h3>
+            <p>Not a plan, not a system. One thing you will do tomorrow and the day after.</p>
+          </div>
+          <div class="quest__act quest__act--field">
+            <label class="sr-only" for="first-habit">Your first habit</label>
+            <input id="first-habit" class="quest__in" type="text" placeholder="Walk after lunch"
+                   autocomplete="off" data-habit-in>
+            <button class="btn btn--secondary" type="button" data-habit-go>Set it</button>
+          </div>
+        </li>
+      </ol>
+
+      <div class="reward" data-reward hidden>
+        <p class="reward__flame" aria-hidden="true">🔥</p>
+        <p class="reward__say"><b>Three for three 🐝</b> The coupon is yours — 10% off your
+        first month of Pro.</p>
+        <span class="reward__code">
+          <code data-code>BEES10</code>
+          <button class="btn btn--secondary" type="button" data-copy>Copy</button>
+        </span>
+      </div>
+      <p class="quests__note t-small" data-note>Nothing here is saved, and no account is needed to look.</p>
+    </div>
+  </section>
+
+  <!-- ─── the statement: the dealt moment, word-highlight ─────────── -->
+  <section class="section" id="discipline" style="--h: 1" data-moment="word-highlight">
+    <div class="wrap">
+      <h2 class="t-statement" data-wh>A streak is a <em data-strong>number</em> you can see</h2>
+      <p class="statement-lead">Motivation arrives on its own schedule. One check-in a day is all a streak asks of you.</p>
+      <div class="grid">
+        <div class="span-5">
+          <p class="t-label">What the count is worth</p>
+          <ul class="rows">
+            <li><span class="rows__key">Day 7</span><span>The first week closed, on every day it runs</span></li>
+            <li><span class="rows__key">Day 30</span><span>A month, with one shield spent at most</span></li>
+            <li><span class="rows__key">Day 100</span><span>Marked on the habit and kept in its history</span></li>
+            <li><span class="rows__key">Day 365</span><span>A year of the same decision</span></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7 combwall" data-wall>
+          <div class="combwall__head">
+            <p class="t-label">Ten weeks of one habit</p>
+            <p class="combwall__count"><b data-wall-n>58</b> cells closed, <span data-wall-left>12</span> still open</p>
+          </div>
+          <div class="combwall__grid" data-wall-grid role="group"
+               aria-label="Ten weeks of days as a honeycomb. Press a cell to close that day."></div>
+          <p class="combwall__note t-small">Run the pointer over it. Press an open cell and the comb takes it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── three people ───────────────────────────────────────────── -->
+  <section class="section" id="stories" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Three people and the habits they keep</h2>
+        <p>What changed once the count started. <a class="link" href="#today">Open the habit list</a></p>
+      </div>
+      <div class="grid">
+        <figure class="card quote span-4">
+          <blockquote>I restarted every Monday for two years. The number on the screen stopped that. I will not take it back to zero over one evening.</blockquote>
+          <div class="person">
+            <span class="person__tile" aria-hidden="true">R</span>
+            <span><span class="person__name">Rikke H.</span><span class="person__role">Night nurse, Ghent</span></span>
+          </div>
+          <div class="card__foot ui" role="img" aria-label="A morning run strip: fourteen closed days, day 212">
+            <div class="upanel">
+              <div class="uday__head"><p class="u-h5">Morning run</p><span class="uday__date">Day 212</span></div>
+              <div class="ustrip" aria-hidden="true">
+                <i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i>
+              </div>
+              <p class="uact__note">14 days closed &middot; day 365 next</p>
+            </div>
+          </div>
+        </figure>
+        <figure class="card quote span-4">
+          <blockquote>I kept habits in a notes app and forgot them by Wednesday. Beescipline asks at seven, I answer, and that is the whole thing.</blockquote>
+          <div class="person">
+            <span class="person__tile" aria-hidden="true">J</span>
+            <span><span class="person__name">Joren V.</span><span class="person__role">Joiner, Tampere</span></span>
+          </div>
+          <div class="card__foot ui" role="img" aria-label="A reading strip: fourteen closed days, day 96">
+            <div class="upanel">
+              <div class="uday__head"><p class="u-h5">Read 20 pages</p><span class="uday__date">Day 96</span></div>
+              <div class="ustrip" aria-hidden="true">
+                <i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i>
+              </div>
+              <p class="uact__note">14 days closed &middot; day 100 next</p>
+            </div>
+          </div>
+        </figure>
+        <figure class="card quote span-4">
+          <blockquote>I lost a 90-day run to one sick day and quit for a year. This time the day cost a shield and the count carried on.</blockquote>
+          <div class="person">
+            <span class="person__tile" aria-hidden="true">S</span>
+            <span><span class="person__name">Sunniva T.</span><span class="person__role">Radiographer, Porto</span></span>
+          </div>
+          <div class="card__foot ui" role="img" aria-label="A stretch strip: one day kept by a shield, day 64">
+            <div class="upanel">
+              <div class="uday__head"><p class="u-h5">Stretch, 10 minutes</p><span class="uday__date">Day 64</span></div>
+              <div class="ustrip" aria-hidden="true">
+                <i data-on></i><i data-on></i><i data-on></i><i data-shield></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i>
+              </div>
+              <p class="uact__note">1 shield spent &middot; day 100 next</p>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── pricing ─────────────────────────────────────────────────── -->
+  <!-- ─── the board of the hive ───────────────────────────────────── -->
+  <section class="section" id="league" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <p class="t-label">🐝 The hive board</p>
+          <h2>Keep a streak against your friends</h2>
+          <p class="league__lead">Add the people you know and the counts stand side by side.
+          A bee works because the hive is watching, and so, it turns out, do we.</p>
+          <ul class="rows">
+            <li><span class="rows__key">Weekly</span><span>Top of your hive takes a free month of Pro</span></li>
+            <li><span class="rows__key">Monthly</span><span>Top three take a free month each</span></li>
+            <li><span class="rows__key">Always</span><span>Your own count, whether or not you join one</span></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7 panel frame panel--lit ui" data-clip role="img"
+             aria-label="A hive board: five people ranked by streak, the top three in line for a free month of Pro">
+          <div class="uday">
+            <div class="uday__head"><p class="u-h5">Your hive &middot; this week</p><span class="uday__date">8 keeping</span></div>
+            <div class="urows" data-fit>
+              <div class="urow lb" data-rank="1"><span class="lb__who"><span class="lb__n">1</span><span class="lb__pic" data-ini="RH" aria-hidden="true"></span></span><div><b>Rikke H. 🐝</b><small>Six habits, none missed</small></div><span class="unum">213</span><span class="uchip uchip--done">Free month</span></div>
+              <div class="urow lb" data-rank="2"><span class="lb__who"><span class="lb__n">2</span><span class="lb__pic" data-ini="JV" aria-hidden="true"></span></span><div><b>Joren V.</b><small>Four habits, one shield</small></div><span class="unum">187</span><span class="uchip uchip--done">Free month</span></div>
+              <div class="urow lb" data-rank="3"><span class="lb__who"><span class="lb__n">3</span><span class="lb__pic" data-ini="ST" aria-hidden="true"></span></span><div><b>Sunniva T.</b><small>Three habits, none missed</small></div><span class="unum">164</span><span class="uchip uchip--done">Free month</span></div>
+              <div class="urow lb" data-rank="4"><span class="lb__who"><span class="lb__n">4</span><span class="lb__pic" data-ini="YO" aria-hidden="true"></span></span><div><b>You</b><small>Five habits, one shield</small></div><span class="unum">151</span><span class="uchip">13 to go</span></div>
+              <div class="urow lb" data-rank="5"><span class="lb__who"><span class="lb__n">5</span><span class="lb__pic" data-ini="TL" aria-hidden="true"></span></span><div><b>Tomás L.</b><small>Two habits, none missed</small></div><span class="unum">96</span><span class="uchip">Climbing</span></div>
+              <div class="urow lb" data-rank="6"><span class="lb__who"><span class="lb__n">6</span><span class="lb__pic" data-ini="MB" aria-hidden="true"></span></span><div><b>Mira B.</b><small>Four habits, two shields</small></div><span class="unum">88</span><span class="uchip">Climbing</span></div>
+              <div class="urow lb" data-rank="7"><span class="lb__who"><span class="lb__n">7</span><span class="lb__pic" data-ini="AK" aria-hidden="true"></span></span><div><b>Aleks K.</b><small>One habit, none missed</small></div><span class="unum">74</span><span class="uchip">Climbing</span></div>
+              <div class="urow lb" data-rank="8"><span class="lb__who"><span class="lb__n">8</span><span class="lb__pic" data-ini="NP" aria-hidden="true"></span></span><div><b>Nadia P.</b><small>Three habits, one shield</small></div><span class="unum">61</span><span class="uchip">Climbing</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-4 price-aside">
+          <h2>Pricing</h2>
+          <div class="included">
+            <p class="t-label">In every plan</p>
+            <ul class="rows">
+              <li><span>Daily check-ins at the hour you set</span></li>
+              <li><span>The streak count and its history</span></li>
+              <li><span>Milestones marked on the habit</span></li>
+            </ul>
+          </div>
+          <div class="panel frame ui" data-clip role="img" aria-label="The plan screen on Pro: ten habits, two shields left of three this month, all history and export">
+            <div class="uday">
+              <div class="uday__head"><p class="u-h5">Your plan</p><span class="uday__date">Pro</span></div>
+              <div class="urows" data-fit>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>10 habits</b><small>No limit on Pro</small></div></div>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>2 shields left</b><small>Of three this month</small></div><span class="uchip uchip--shield">Dec</span></div>
+                <div class="urow"><span class="urow__ring" data-done></span><div><b>All history</b><small>Since 4 May</small></div></div>
+                <div class="urow"><span class="urow__ring"></span><div><b>Export</b><small>Your data out as a file</small></div></div>
+              
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Lists</b><small>Mornings and evenings</small></div></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Milestones</b><small>To day 1000</small></div></div>
+                  <div class="urow"><span class="urow__ring" data-done></span><div><b>Shields</b><small>Three a month</small></div></div>
+                  <div class="urow"><span class="urow__ring"></span><div><b>Billing</b><small>$6 a month</small></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <article class="card card--plan span-4 start-5" id="pricing-free">
+          <span class="plan-name">Free</span>
+          <p class="plan-who">For your first few habits</p>
+          <p class="price">$0 <small>a month</small></p>
+          <p class="plan-bill t-small muted">No card, and no month that turns into a bill.</p>
+          <a class="btn btn--secondary" href="mailto:hello@beescipline.example?subject=Free%20plan">Get the free plan</a>
+          <ul class="plan-list" data-assumed>
+            <li>Up to 3 habits</li>
+            <li>One shield a month</li>
+            <li>30 days of history</li>
+            <li>Milestones to day 30</li>
+            <li>One list</li>
+          </ul>
+        </article>
+
+        <article class="card card--plan is-featured span-4 start-9" id="pricing-pro">
+          <span class="plan-flag">🐝 Most keep this one</span>
+          <span class="plan-name">Pro</span>
+          <p class="plan-who">For a full set of habits</p>
+          <p class="price">$6 <small>a month</small></p>
+          <p class="plan-bill t-small muted">Billed monthly. Stop it and Free keeps your counts.</p>
+          <a class="btn btn--primary" href="mailto:hello@beescipline.example?subject=Pro%20plan">Start Pro at $6</a>
+          <ul class="plan-list" data-assumed>
+            <li>Habits without a limit</li>
+            <li>Three shields a month</li>
+            <li>All of your history</li>
+            <li>Milestones to day 1000</li>
+            <li>Lists for mornings and evenings</li>
+            <li>Your data out as a file</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── the phones ──────────────────────────────────────────────── -->
+  <section class="section" id="apps" style="--h: 1; --hm: 1">
+    <div class="wrap apps__wrap">
+      <p class="t-label">🐝 The hive is moving</p>
+      <h2 class="apps__h">Soon on iPhone and Android 🐝</h2>
+      <p class="apps__lead">The check-in is the first thing carried over, and every streak you
+      have already built comes with it.</p>
+      <div class="apps__marks">
+        <span class="storemark" role="img" aria-label="Apple App Store">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.3 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.2 1.2-2.4 1.3-2.5-.1 0-2.5-1-2.5-3.7zM14 5.4c.6-.8 1-1.9.9-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" fill="currentColor"/></svg>
+          <span><small>Coming to the</small>App Store</span>
+        </span>
+        <span class="storemark" role="img" aria-label="Google Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.6 2.3z" fill="currentColor" opacity=".75"/><path d="m16.1 15.6-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1 .6 1 1.6 0 2.2l-3.7 2.1-.1-.1z" fill="currentColor"/><path d="m16.2 15.5-3.2-3.2-9.4 9.4c.4.4 1 .4 1.7 0l10.9-6.2" fill="currentColor" opacity=".9"/><path d="M16.2 8.5 5.3 2.3c-.7-.4-1.3-.4-1.7 0l9.4 9.4 3.2-3.2z" fill="currentColor" opacity=".6"/></svg>
+          <span><small>Coming to</small>Google Play</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── close-type + footer-dark ───────────────────────────────────── -->
+<footer class="closing footer--dark ground-inverse" id="contact" style="--h: 1">
+  <span class="foot-bee" aria-hidden="true">🐝</span>
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <h2>Your first habit starts with one check-in 🐝</h2>
+      <p class="t-small muted">Free to start. Pro is $6 a month.</p>
+      <a class="btn btn--primary btn--xl" href="#pricing">Start building streaks<svg class="m-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="footer__dir">
+      <div class="grid footer__grid">
+        <div class="span-4">
+          <p class="footer__brand"><span class="mark" data-mark="arc" aria-hidden="true"></span>Beescipline</p>
+        </div>
+        <div class="footer__col span-2">
+          <h3>App</h3>
+          <ul>
+            <li><a href="#today">Habits</a></li>
+            <li><a href="#hive">The hive</a></li>
+          </ul>
+        </div>
+        <div class="footer__col span-2">
+          <h3>Start</h3>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#discipline">Milestones</a></li>
+          </ul>
+        </div>
+        <div class="footer__col span-2">
+          <h3>Plans</h3>
+          <ul>
+            <li><a href="#pricing-free">Free plan</a></li>
+            <li><a href="#pricing-pro">Pro plan</a></li>
+          </ul>
+        </div>
+        <div class="footer__col span-2">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="#stories">People</a></li>
+            <li><a href="mailto:hello@beescipline.example">Email us</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__legal"><span>Beescipline</span><span>2026</span></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var phone = window.matchMedia('(max-width: 639px)');
+  function calm() { return reduced.matches; }
+  function still() { return reduced.matches || phone.matches; }
+
+  /* ── the phone sheet ───────────────────────────────────────── */
+  var toggle = document.querySelector('.nav__toggle');
+  var sheet = document.getElementById('sheet');
+  function setSheet(open) {
+    if (open) { sheet.setAttribute('data-open', ''); } else { sheet.removeAttribute('data-open'); }
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  toggle.addEventListener('click', function () { setSheet(toggle.getAttribute('aria-expanded') !== 'true'); });
+  sheet.addEventListener('click', function (e) { if (e.target.closest('a')) setSheet(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setSheet(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 1024) setSheet(false); });
+
+  /* ── the hero's entrance, once on load ─────────────────────── */
+  var hero = document.querySelector('[data-enter]');
+  if (hero) {
+    if (calm()) {
+      hero.classList.add('is-entered');
+      root.classList.add('m-enter-done');
+    } else {
+      requestAnimationFrame(function () {
+        hero.classList.add('is-entering');
+        root.classList.add('m-enter-done');
+        setTimeout(function () {
+          hero.classList.remove('is-entering');
+          hero.classList.add('is-entered');
+        }, 1100);
+      });
+    }
+  }
+
+  /* ── the one card loop left: the hero's result card ─────────── */
+  function makeLoop(host) {
+    var steps = [].slice.call(host.querySelectorAll('[data-step]'));
+    var hold = parseInt(host.getAttribute('data-loop-hold'), 10) || 1400;
+    var gap = parseInt(host.getAttribute('data-loop-gap'), 10) || 600;
+    var timers = [], paused = false, startedAt = 0;
+
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+    function finished() { steps.forEach(function (s) { s.setAttribute('data-on', ''); }); }
+    function reset() { steps.forEach(function (s) { s.removeAttribute('data-on'); }); }
+    function run() {
+      clear();
+      finished();
+      if (paused || still()) return;
+      startedAt = Date.now();
+      at(hold, function () {
+        reset();
+        steps.forEach(function (s, i) { at(260 + i * gap, function () { s.setAttribute('data-on', ''); }); });
+        at(260 + steps.length * gap + 400, run);
+      });
+    }
+
+    host.classList.add('is-looping');
+    run();
+    host.addEventListener('pointerenter', function () {
+      if (paused || still() || Date.now() - startedAt < 800) return;
+      run();
+    });
+    host.addEventListener('focusin', function () { if (!paused && !still()) run(); });
+
+    var pause = (host.parentElement && host.parentElement.querySelector(':scope > .pause')) ||
+                host.querySelector(':scope > .pause');
+    if (pause) {
+      pause.addEventListener('click', function () {
+        paused = !paused;
+        pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        pause.setAttribute('aria-label', paused ? 'Play the streak card' : 'Pause the streak card');
+        if (paused) { clear(); finished(); } else { run(); }
+      });
+    }
+  }
+  [].slice.call(document.querySelectorAll('[data-loop]')).forEach(makeLoop);
+
+  /* ── the app window: the visitor picks the day, nothing switches
+     on its own ─────────────────────────────────────────────────── */
+  (function days() {
+    var box = document.querySelector('[data-days]');
+    if (!box) return;
+    var DAYS = [
+      { label: 'Friday 28 November',  count: 209, state: 'done',   note: 'Closed at 06:51' },
+      { label: 'Saturday 29 November', count: 210, state: 'done',   note: 'Closed at 07:12' },
+      { label: 'Sunday 30 November',  count: 211, state: 'shield', note: 'Missed, and a shield kept the count' },
+      { label: 'Monday 1 December',   count: 212, state: 'done',   note: 'Closed at 06:44' },
+      { label: 'Tuesday 2 December',  count: 213, state: 'done',   note: 'Closed at 06:48' }
+    ];
+    var tabs  = [].slice.call(box.querySelectorAll('[data-day]'));
+    var prev  = box.querySelector('[data-day-prev]');
+    var next  = box.querySelector('[data-day-next]');
+    var cal   = box.querySelector('[data-day-cal]');
+    var cnt   = box.querySelector('[data-day-count]');
+    var meta  = box.querySelector('[data-day-meta]');
+    var state = box.querySelector('[data-day-state]');
+    var note  = box.querySelector('[data-day-note]');
+    var at = 4;
+
+    // the calendar: 70 cells, the last one the day being shown
+    var cells = [];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement('i');
+      if (i !== 31) c.setAttribute('data-on', '');
+      else c.setAttribute('data-shield', '');
+      cal.appendChild(c);
+      cells.push(c);
+    }
+
+    function show(k) {
+      at = Math.max(0, Math.min(DAYS.length - 1, k));
+      var d = DAYS[at];
+      tabs.forEach(function (t, i) {
+        t.setAttribute('aria-selected', i === at ? 'true' : 'false');
+        if (DAYS[i].state === 'shield') t.setAttribute('data-miss', ''); else t.removeAttribute('data-miss');
+      });
+      prev.disabled = at === 0;
+      next.disabled = at === DAYS.length - 1;
+      cnt.textContent = 'Day ' + d.count;
+      meta.textContent = d.label + ' · ' + (d.state === 'shield' ? 'a shield spent' : 'checked in');
+      state.textContent = d.state === 'shield' ? 'Shield spent' : 'Checked in';
+      state.setAttribute('data-state', d.state);
+      note.textContent = d.note;
+      // the cells after the shown day go quiet
+      var last = 65 + at;
+      cells.forEach(function (c, i) {
+        if (i > last) { c.removeAttribute('data-on'); c.removeAttribute('data-today'); }
+        else if (i === last) {
+          c.setAttribute('data-today', '');
+          if (d.state === 'shield') { c.removeAttribute('data-on'); c.setAttribute('data-shield', ''); }
+          else { c.removeAttribute('data-shield'); c.setAttribute('data-on', ''); }
+        } else {
+          c.removeAttribute('data-today');
+          if (i !== 31) { c.removeAttribute('data-shield'); c.setAttribute('data-on', ''); }
+        }
+      });
+    }
+
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); });
+    prev.addEventListener('click', function () { show(at - 1); });
+    next.addEventListener('click', function () { show(at + 1); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { show(at - 1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { show(at + 1); e.preventDefault(); }
+    });
+    show(4);
+  })();
+
+  /* ── the dealt moment: word-highlight in #discipline ───────── */
+  var wh = document.querySelector('[data-wh]');
+  var whWords = [];
+  if (wh) {
+    var nodes = [].slice.call(wh.childNodes);
+    wh.textContent = '';
+    nodes.forEach(function (node) {
+      var strong = node.nodeType === 1 && node.hasAttribute('data-strong');
+      node.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { wh.appendChild(document.createTextNode(' ')); return; }
+        var sp = document.createElement('span');
+        sp.className = 'wh__w';
+        if (strong) sp.setAttribute('data-strong', '');
+        sp.textContent = part;
+        wh.appendChild(sp);
+        whWords.push(sp);
+      });
+    });
+  }
+  function litAll(on) {
+    whWords.forEach(function (w) {
+      if (on) { w.setAttribute('data-lit', ''); } else { w.removeAttribute('data-lit'); }
+    });
+  }
+
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    if (!wh) return;
+    if (still()) { litAll(true); return; }
+    var vh = window.innerHeight;
+    var r = wh.getBoundingClientRect();
+    var p = (vh * 0.80 - r.top) / Math.max(1, r.height + vh * 0.18);
+    p = p < 0 ? 0 : p > 1 ? 1 : p;
+    var n = whWords.length;
+    whWords.forEach(function (w, i) {
+      if (p * n >= i + 0.3) { w.setAttribute('data-lit', ''); } else { w.removeAttribute('data-lit'); }
+    });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  reduced.addEventListener('change', onScroll);
+  phone.addEventListener('change', onScroll);
+  frame();
+
+  /* ── a drawn window shows whole rows only, never a cut line ── */
+  var fitBoxes = [].slice.call(document.querySelectorAll('[data-fit]'));
+  var fitQueued = false;
+  function fitOne(box) {
+    var clip = box.closest('[data-clip]') || box.parentElement;
+    var rows = [].slice.call(box.children);
+    rows.forEach(function (r) { r.hidden = false; });
+    var limit = clip.getBoundingClientRect().bottom - 4;
+    rows.forEach(function (r) {
+      if (r.getBoundingClientRect().bottom > limit) r.hidden = true;
+    });
+  }
+  function fitRows() {
+    fitQueued = false;
+    fitBoxes.forEach(fitOne);
+  }
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(fitRows);
+  }
+  fitRows();
+  window.addEventListener('resize', queueFit);
+  window.addEventListener('load', queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(queueFit);
+    fitBoxes.forEach(function (b) {
+      var clip = b.closest('[data-clip]');
+      if (clip) ro.observe(clip);
+    });
+  }
+
+  /* ── Comb Drift: the hero's honeycomb flow field ─────────────
+     The lattice is never drawn. Thousands of sub-pixel strokes follow it,
+     and the pointer bends the current away and lets it close behind. */
+  (function weave() {
+    var el = document.querySelector('[data-weave-seed]');
+    if (!el || !el.getContext) return;
+    var phoneQ = window.matchMedia('(max-width: 639px)');
+    var padQ = window.matchMedia('(max-width: 1023px)');
+    function lineBudget() { return phoneQ.matches ? 1200 : padQ.matches ? 2600 : 5200; }
+    function chunkSize() { return phoneQ.matches ? 120 : 350; }
+    var P = {
+      seed: parseInt(el.getAttribute('data-weave-seed'), 10) || 7301,
+      lines: lineBudget(), steps: 30, comb: 46, pull: 0.96, bend: 0.85,
+      amberShare: 0.42, alpha: 0.085, live: 300, liveSteps: 20, drift: 0.45
+    };
+    var AMBER = [188, 130, 0], INK = [15, 13, 10];
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    var rnd, perm, ox, oy, kind, phase, cxp, cyp, rmax;
+
+    function buildNoise(r) {
+      var t = new Uint8Array(256), i, j, sw;
+      for (i = 0; i < 256; i++) t[i] = i;
+      for (i = 255; i > 0; i--) { j = Math.floor(r() * (i + 1)); sw = t[i]; t[i] = t[j]; t[j] = sw; }
+      return t;
+    }
+    function fade(t) { return t * t * (3 - 2 * t); }
+    function vnoise(x, y) {
+      var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      var u = fade(xf), v = fade(yf);
+      var a = perm[(perm[xi & 255] + (yi & 255)) & 255] / 255;
+      var b = perm[(perm[(xi + 1) & 255] + (yi & 255)) & 255] / 255;
+      var c = perm[(perm[xi & 255] + ((yi + 1) & 255)) & 255] / 255;
+      var d = perm[(perm[(xi + 1) & 255] + ((yi + 1) & 255)) & 255] / 255;
+      var ab = a + (b - a) * u, cd = c + (d - c) * u;
+      return ab + (cd - ab) * v;
+    }
+    var AXES = [0, Math.PI / 3, 2 * Math.PI / 3];
+    function hexAxis(q, r) {
+      var h = Math.imul(q * 374761393 + r * 668265263 + P.seed * 2246822519, 2654435761);
+      h = (h ^ (h >>> 13)) >>> 0;
+      return AXES[h % 3];
+    }
+    // cube rounding: the real honeycomb cell a point falls in, never a rhombus
+    var NB = [[0, 0], [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+    function fieldAngle(x, y, t, mx, my, mw) {
+      var sc = P.comb;
+      var q = (Math.sqrt(3) / 3 * x - y / 3) / sc, r = (2 / 3 * y) / sc;
+      var hx = q, hz = r, hy = -hx - hz;
+      var rx = Math.round(hx), ry = Math.round(hy), rz = Math.round(hz);
+      var ddx = Math.abs(rx - hx), ddy = Math.abs(ry - hy), ddz = Math.abs(rz - hz);
+      if (ddx > ddy && ddx > ddz) rx = -ry - rz; else if (ddy > ddz) ry = -rx - rz; else rz = -rx - ry;
+      var q0 = rx, r0 = rz, sx = 0, sy = 0, i, cq, cr, px, py, d, w, a2;
+      for (i = 0; i < 7; i++) {
+        cq = q0 + NB[i][0]; cr = r0 + NB[i][1];
+        px = sc * Math.sqrt(3) * (cq + cr / 2);
+        py = sc * 1.5 * cr;
+        d = Math.hypot(x - px, y - py) / sc;
+        w = Math.exp(-d * d * 2.6);
+        a2 = 2 * hexAxis(cq, cr);
+        sx += Math.cos(a2) * w; sy += Math.sin(a2) * w;
+      }
+      var lattice = Math.atan2(sy, sx) / 2;
+      var n = vnoise(x * 0.0016 + t, y * 0.0016 - t * 0.6) * 0.72
+            + vnoise(x * 0.0051 - t * 0.4, y * 0.0051 + t * 0.3) * 0.28;
+      var wander = (n - 0.5) * Math.PI * 2;
+      // four faint bands at 7, 30, 100 and 365: nothing marks them, they only
+      // let the lattice win a little more often where they fall
+      var coh = P.pull, rr = Math.hypot(x - cxp, y - cyp) / rmax, i, band;
+      var DAYS = [7, 30, 100, 365];
+      for (i = 0; i < 4; i++) {
+        band = Math.sqrt(DAYS[i] / 365);
+        coh += 0.1 * Math.exp(-Math.pow((rr - band) / 0.045, 2));
+      }
+      if (coh > 1) coh = 1;
+      var ax = Math.cos(lattice) * coh + Math.cos(wander) * (1 - coh);
+      var ay = Math.sin(lattice) * coh + Math.sin(wander) * (1 - coh);
+      var a = Math.atan2(ay, ax);
+      if (mw > 0.001) {
+        var dx = x - mx, dy = y - my, R = 190;
+        var g = Math.exp(-(dx * dx + dy * dy) / (2 * R * R)) * mw;
+        if (g > 0.002) {
+          var radial = Math.atan2(dy, dx), diff = radial - a;
+          while (diff > Math.PI) diff -= 2 * Math.PI;
+          while (diff < -Math.PI) diff += 2 * Math.PI;
+          a += diff * g * P.bend;
+        }
+      }
+      return a;
+    }
+
+    var onScreen = true;
+    var ctx = el.getContext('2d');
+    var acc = document.createElement('canvas'), actx = acc.getContext('2d');
+    var w = 0, h = 0, dpr = 1, built = 0, cursor = 0, raf = 0;
+    var mx = -1e4, my = -1e4, mw = 0, t0 = 0, running = false;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var phone = window.matchMedia('(max-width: 639px)');
+
+    function batch(g, from, count, steps, t, gain, mwNow) {
+      var i, k, x, y, s, c, a, ang;
+      g.lineWidth = 0.65;
+      for (k = 0; k < count; k++) {
+        i = (from + k) % P.lines;
+        x = ox[i]; y = oy[i];
+        c = kind[i] ? AMBER : INK;
+        a = P.alpha * gain * (0.55 + phase[i] * 0.9);
+        g.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(4) + ')';
+        g.beginPath();
+        g.moveTo(x, y);
+        for (s = 0; s < steps; s++) {
+          ang = fieldAngle(x, y, t, mx, my, mwNow);
+          x += Math.cos(ang) * 3.2; y += Math.sin(ang) * 3.2;
+          if (x < -40 || x > w + 40 || y < -40 || y > h + 40) break;
+          g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    }
+
+    function build() {
+      var box = el.getBoundingClientRect();
+      w = Math.max(320, Math.round(box.width));
+      h = Math.max(320, Math.round(box.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      el.width = acc.width = Math.round(w * dpr);
+      el.height = acc.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      actx.clearRect(0, 0, w, h);
+
+      rnd = mulberry32(P.seed);
+      perm = buildNoise(rnd);
+      cxp = w / 2; cyp = h / 2; rmax = Math.hypot(cxp, cyp);
+      ox = new Float32Array(P.lines); oy = new Float32Array(P.lines);
+      kind = new Uint8Array(P.lines); phase = new Float32Array(P.lines);
+      for (var i = 0; i < P.lines; i++) {
+        ox[i] = rnd() * w; oy[i] = rnd() * h;
+        kind[i] = rnd() < P.amberShare ? 1 : 0;
+        phase[i] = rnd();
+      }
+      built = 0; cursor = 0;
+      start();
+    }
+
+    function paint() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(acc, 0, 0, w, h);
+      if (mw > 0.002) batch(ctx, 0, P.live, P.liveSteps, t0 + 0.37, 1.9, mw);
+    }
+
+    function frame(ts) {
+      raf = 0;
+      if (!onScreen || !ox) return;     // nothing is drawn while the hero is away
+      if (built < P.lines) {
+        // under reduced motion the whole weave is laid down in one frame, so
+        // the reader never sees it assemble
+        var chunk = reduced.matches ? (P.lines - built) : Math.min(chunkSize(), P.lines - built);
+        batch(actx, cursor, chunk, P.steps, 0, 1, 0);
+        cursor += chunk; built += chunk;
+      }
+      // the current drifts and the pointer's hold decays, so the page rests
+      if (mw > 0) { t0 += P.drift * 0.0016; mw *= 0.94; if (mw < 0.004) mw = 0; }
+      paint();
+      if (built < P.lines || mw > 0) start(); else running = false;
+    }
+    function start() {
+      if (!onScreen || !ox) return;
+      if (raf || reduced.matches && built >= P.lines) { if (!raf && built >= P.lines) paint(); return; }
+      running = true;
+      raf = requestAnimationFrame(frame);
+    }
+    function halt() { if (raf) { cancelAnimationFrame(raf); raf = 0; } running = false; }
+
+    var hero = el.parentElement;
+    if (!reduced.matches && !phone.matches) {
+      hero.addEventListener('pointermove', function (e) {
+        var b = el.getBoundingClientRect();
+        mx = e.clientX - b.left; my = e.clientY - b.top; mw = 1;
+        start();
+      }, { passive: true });
+      hero.addEventListener('pointerleave', function () { mw = Math.min(mw, 0.9); start(); }, { passive: true });
+    }
+
+    // the hero's ground only costs anything while the hero is on the screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        onScreen = es[0].isIntersecting;
+        if (onScreen) start(); else halt();
+      }, { rootMargin: '120px' }).observe(el);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) halt(); else start();
+    });
+    reduced.addEventListener('change', function () {
+      if (!ox) return;
+      mw = 0; halt(); paint(); start();
+    });
+
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { P.lines = lineBudget(); build(); }, 220);
+    });
+    // the weave is the ground, never the page: it starts once the page is idle
+    if (window.requestIdleCallback) requestIdleCallback(build, { timeout: 1200 });
+    else setTimeout(build, 400);
+  })();
+
+  /* ── the three jobs, and the coupon they pay ────────────────── */
+  (function quests() {
+    var list = document.querySelector('[data-quests]');
+    var box = document.querySelector('[data-reward]');
+    if (!list || !box) return;
+    var items = [].slice.call(list.querySelectorAll('[data-quest]'));
+
+    function close(q) {
+      if (q.hasAttribute('data-done')) return;
+      q.setAttribute('data-done', '');
+      check();
+    }
+    function check() {
+      var all = items.every(function (q) { return q.hasAttribute('data-done'); });
+      if (all === !box.hidden) return;
+      box.hidden = !all;
+      var note = document.querySelector('[data-note]');
+      if (note) note.hidden = all;
+    }
+
+    // 01 — share: the platform sheet where there is one, the clipboard otherwise
+    var share = list.querySelector('[data-share]');
+    var say = list.querySelector('[data-say]');
+    if (share) {
+      share.addEventListener('click', function () {
+        var url = location.href.split('#')[0];
+        var text = 'A habit tracker built on daily streaks. One check-in a day.';
+        function tell(msg) { if (say) { say.textContent = msg; say.hidden = false; } }
+        // the job is closed on the act of sharing, whatever the sheet does next
+        close(share.closest('[data-quest]'));
+        if (navigator.share) {
+          tell('Sharing');
+          try {
+            navigator.share({ title: 'Beescipline', text: text, url: url })
+              .then(function () { tell('Shared'); }, function () { tell('Link ready'); });
+            return;
+          } catch (e) { /* fall through to the clipboard */ }
+        }
+        tell('Link copied');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { navigator.clipboard.writeText(url); return; } catch (e) {}
+        }
+        var t = document.createElement('textarea');
+        t.value = url; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(t);
+      });
+    }
+
+    // 02 — follow: the link opens, and the cell closes behind it
+    var follow = list.querySelector('[data-follow]');
+    if (follow) follow.addEventListener('click', function () { close(follow.closest('[data-quest]')); });
+
+    // 03 — name a habit: anything typed counts
+    var inp = list.querySelector('[data-habit-in]');
+    var go = list.querySelector('[data-habit-go]');
+    function setHabit() {
+      if (!inp.value.trim()) { inp.focus(); return; }
+      var q = inp.closest('[data-quest]');
+      q.querySelector('.quest__body p').textContent =
+        '\u201c' + inp.value.trim() + '\u201d — that is the one. Tomorrow you close it again.';
+      inp.disabled = true; go.disabled = true; go.textContent = 'Set';
+      close(q);
+    }
+    if (go) go.addEventListener('click', setHabit);
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); setHabit(); } });
+
+    var copy = document.querySelector('[data-copy]');
+    if (copy) {
+      copy.addEventListener('click', function () {
+        var code = document.querySelector('[data-code]').textContent.trim();
+        var done = function () {
+          copy.textContent = 'Copied';
+          setTimeout(function () { copy.textContent = 'Copy'; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, done);
+        } else {
+          var t = document.createElement('textarea');
+          t.value = code; document.body.appendChild(t); t.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(t); done();
+        }
+      });
+    }
+  })();
+
+  /* ── the comb wall: hover ripples, a press closes a cell ────── */
+  (function combwall() {
+    var wrap = document.querySelector('[data-wall]');
+    if (!wrap) return;
+    var grid = wrap.querySelector('[data-wall-grid]');
+    var out = wrap.querySelector('[data-wall-n]');
+    var left = wrap.querySelector('[data-wall-left]');
+    var ROWS = 7, COLS = 10, cells = [];
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // the first eight weeks are kept, one day shielded, the last fortnight open
+    for (var r = 0; r < ROWS; r++) {
+      var row = document.createElement('div');
+      row.className = 'combwall__row';
+      for (var c = 0; c < COLS; c++) {
+        var i = r * COLS + c;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cw';
+        b.dataset.i = i;
+        if (i === 27) { b.setAttribute('data-shield', ''); b.setAttribute('aria-label', 'Day ' + (i + 1) + ', a shield spent'); b.disabled = true; }
+        else if (i < 58) { b.setAttribute('data-on', ''); b.setAttribute('aria-label', 'Day ' + (i + 1) + ', closed'); b.disabled = true; }
+        else { b.setAttribute('aria-label', 'Day ' + (i + 1) + ', open — press to close it'); }
+        row.appendChild(b);
+        cells.push(b);
+      }
+      grid.appendChild(row);
+    }
+
+    function tally() {
+      var n = cells.filter(function (b) { return b.hasAttribute('data-on'); }).length;
+      out.textContent = n;
+      left.textContent = cells.length - n - 1;   // the shielded day is neither
+    }
+
+    function ripple(idx) {
+      var r0 = Math.floor(idx / COLS), c0 = idx % COLS;
+      cells.forEach(function (b, k) {
+        var r = Math.floor(k / COLS), c = k % COLS;
+        var d = Math.abs(r - r0) + Math.abs(c - c0);
+        b.removeAttribute('data-near'); b.removeAttribute('data-hot');
+        if (d === 0) b.setAttribute('data-hot', '');
+        else if (d === 1) b.setAttribute('data-near', '');
+      });
+    }
+    function calm() {
+      cells.forEach(function (b) { b.removeAttribute('data-near'); b.removeAttribute('data-hot'); });
+    }
+
+    if (!reduced.matches) {
+      grid.addEventListener('pointermove', function (e) {
+        var t = e.target.closest('.cw');
+        if (t) ripple(+t.dataset.i);
+      }, { passive: true });
+      grid.addEventListener('pointerleave', calm, { passive: true });
+      grid.addEventListener('focusin', function (e) {
+        var t = e.target.closest('.cw');
+        if (t) ripple(+t.dataset.i);
+      });
+      grid.addEventListener('focusout', calm);
+    }
+
+    grid.addEventListener('click', function (e) {
+      var t = e.target.closest('.cw');
+      if (!t || t.hasAttribute('data-on') || t.hasAttribute('data-shield')) return;
+      t.setAttribute('data-on', '');
+      t.setAttribute('data-just', '');
+      t.disabled = true;
+      t.setAttribute('aria-label', t.getAttribute('aria-label').replace(', open — press to close it', ', closed'));
+      setTimeout(function () { t.removeAttribute('data-just'); }, 460);
+      tally();
+    });
+
+    tally();
+  })();
+
+  /* ── the nav marks the section you are in ──────────────────── */
+  var navLinks = [].slice.call(document.querySelectorAll('.nav__link'));
+  var targets = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = targets.indexOf(e.target);
+        navLinks.forEach(function (a, j) {
+          if (j === i) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
+        });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    targets.forEach(function (t) { if (t) io.observe(t); });
+  }
+})();
+</script>
+
+<script>
+/* ──────────────────────────────────────────────────────────────────────────
+   The three stages: a comb, built by a bee, as the page scrolls.
+
+   One sphere of hexagonal cells — a ball of comb — and a small bee that works
+   it. The scroll does not swap objects, it changes what the comb is doing:
+     1  check-ins    a bare comb, most cells open, a few already drawn
+     2  protection   every cell capped with wax, a band of it round the middle
+     3  milestones   the comb full, cells standing proud in rings
+   The bee flies her own path round it and moves closer to the work as the
+   stages pass.
+
+   Three.js draws it, GSAP ScrollTrigger scrubs it. Without either library, or
+   under reduced motion, the section is an ordinary stacked list and the comb
+   is drawn once, standing still.
+   ────────────────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', function () {
+  var sec = document.getElementById('stages');
+  var canvas = sec && sec.querySelector('[data-orb]');
+  if (!sec || !canvas || !window.THREE) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = !!(window.gsap && window.ScrollTrigger);
+  var small = window.matchMedia('(max-width: 639px)').matches;
+
+  // how much of each stage is showing, and how far the cells stand off
+  var W = { w0: 1, w1: 0, w2: 0, amp: 0.15 };
+
+  // the comb: a hexagonal cell field wrapped on the sphere, lit three ways
+  var CHUNKS = [
+    'attribute vec3 aCen;',
+    'uniform float uTime, uW0, uW1, uW2, uAmp, uBreath;',
+    'varying float vCell;',
+    'vec3 bh3(vec3 p){',
+    '  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));',
+    '  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);',
+    '}',
+    'float bgn(vec3 p){',
+    '  vec3 i = floor(p), f = fract(p);',
+    '  vec3 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(mix(dot(bh3(i + vec3(0,0,0)), f - vec3(0,0,0)),',
+    '                     dot(bh3(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),',
+    '                 mix(dot(bh3(i + vec3(0,1,0)), f - vec3(0,1,0)),',
+    '                     dot(bh3(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),',
+    '             mix(mix(dot(bh3(i + vec3(0,0,1)), f - vec3(0,0,1)),',
+    '                     dot(bh3(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),',
+    '                 mix(dot(bh3(i + vec3(0,1,1)), f - vec3(0,1,1)),',
+    '                     dot(bh3(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y), u.z);',
+    '}',
+    // a stable number per cell, so a cell behaves the same every frame
+    'float cellSeed(vec3 c){ return fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }',
+    // 1 — the bare comb: a handful of cells drawn, the rest still open
+    'float hComb(vec3 c, float t){',
+    '  float r = cellSeed(c);',
+    '  float drawn = step(r, 0.45);',
+    '  float pulse = 0.5 + 0.5 * sin(t * 0.8 + r * 20.0);',
+    '  return drawn * (0.5 + 0.5 * r) + (1.0 - drawn) * (-0.22) + drawn * pulse * 0.06;',
+    '}',
+    // 2 — capped with wax, and a band of it round the middle
+    'float hCap(vec3 c){',
+    '  float r = cellSeed(c);',
+    '  float band = 1.0 - smoothstep(0.06, 0.42, abs(c.y));',
+    '  return 0.55 + 0.18 * r + band * 0.50;',
+    '}',
+    // 3 — the comb full, the cells standing in rings
+    'float hFull(vec3 c){',
+    '  float lat = abs(asin(clamp(c.y, -1.0, 1.0)) / 1.5707963);',
+    '  float ring = step(0.16, lat) + step(0.44, lat) + step(0.70, lat) + step(0.89, lat);',
+    '  return 0.42 + ring * 0.21 + cellSeed(c) * 0.10;',
+    '}',
+    'vec3 bPlate(vec3 pos, vec3 cen){',
+    '  float h = hComb(cen, uTime) * uW0 + hCap(cen) * uW1 + hFull(cen) * uW2;',
+    '  vCell = h;',
+    '  float live = 1.0 + uBreath * 0.04;',
+    '  return pos + cen * (h * uAmp * live) + pos * (uBreath * 0.010);',
+    '}'
+  ].join('\n');
+
+  var U = {
+    uTime: { value: 0 }, uW0: { value: 1 }, uW1: { value: 0 }, uW2: { value: 0 },
+    uAmp: { value: W.amp }, uBreath: { value: 0 }
+  };
+
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.75));
+  if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(0, 0, 6.6);
+
+  var comb = new THREE.Group();
+  scene.add(comb);
+
+  // a 16x128 gradient standing in for a studio: cream sky, amber horizon, dark floor
+  function envTexture() {
+    var c = document.createElement('canvas'); c.width = 16; c.height = 128;
+    var g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 128);
+    grd.addColorStop(0.00, '#ffffff');
+    grd.addColorStop(0.34, '#fff4de');
+    grd.addColorStop(0.56, '#f1c570');
+    grd.addColorStop(0.78, '#b07c12');
+    grd.addColorStop(1.00, '#59411a');
+    g.fillStyle = grd; g.fillRect(0, 0, 16, 128);
+    var t = new THREE.CanvasTexture(c);
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var env = null;
+  try {
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    env = pmrem.fromEquirectangular(envTexture()).texture;
+    scene.environment = env;
+    pmrem.dispose();
+  } catch (e) { env = envTexture(); }
+
+  /* ── the comb: one hexagonal prism per cell, laid on a sphere ──── */
+  var RINGS = small ? 14 : 20;
+  var cells = [];
+  (function buildComb() {
+    var geo = new THREE.CylinderGeometry(0.115, 0.115, 0.30, 6, 1, false);
+    geo.rotateX(Math.PI / 2);                       // the cell mouth faces out
+    var mat = new THREE.MeshPhysicalMaterial({
+      color: 0xefbb5a, metalness: 0.22, roughness: 0.26,
+      clearcoat: 0.9, clearcoatRoughness: 0.14,
+      emissive: 0x6a4400, emissiveIntensity: 0.10,
+      envMap: env, envMapIntensity: 1.35, flatShading: true
+    });
+    mat.onBeforeCompile = function (sh) {
+      Object.keys(U).forEach(function (k) { sh.uniforms[k] = U[k]; });
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\n' + CHUNKS)
+        .replace('#include <begin_vertex>',
+                 'vec3 transformed = position + vec3(0.0, 0.0, 1.0) * 0.0;\n' +
+                 '#ifdef USE_INSTANCING\n#endif');
+      // the per-cell lift is applied on the instance matrix instead
+    };
+    var N = 0, lat, lon, rows = [];
+    for (var i = 0; i < RINGS; i++) {
+      var phi = Math.PI * (i + 0.5) / RINGS;
+      var n = Math.max(1, Math.round(Math.sin(phi) * RINGS * 2));
+      rows.push({ phi: phi, n: n });
+      N += n;
+    }
+    var mesh = new THREE.InstancedMesh(geo, mat, N);
+    var dummy = new THREE.Object3D();
+    var k = 0;
+    for (var r = 0; r < rows.length; r++) {
+      for (var j = 0; j < rows[r].n; j++) {
+        var phi2 = rows[r].phi;
+        var th = (j + (r % 2 ? 0.5 : 0)) / rows[r].n * Math.PI * 2;
+        var dir = new THREE.Vector3(
+          Math.sin(phi2) * Math.cos(th),
+          Math.cos(phi2),
+          Math.sin(phi2) * Math.sin(th)
+        );
+        cells.push({ dir: dir, i: k });
+        dummy.position.copy(dir).multiplyScalar(1.25);
+        dummy.lookAt(dir.clone().multiplyScalar(3));
+        dummy.updateMatrix();
+        mesh.setMatrixAt(k, dummy.matrix);
+        k++;
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    comb.add(mesh);
+    comb.userData.mesh = mesh;
+    comb.userData.dummy = new THREE.Object3D();
+  })();
+
+  // the core the cells sit on, so the ball never shows gaps
+  var core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.2, 3),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xb98416, metalness: 0.3, roughness: 0.42,
+      envMap: env, envMapIntensity: 0.9, flatShading: true
+    })
+  );
+  comb.add(core);
+
+  /* ── the bee that works it ─────────────────────────────────────── */
+  var bee = new THREE.Group();
+  (function buildBee() {
+    var body = new THREE.Mesh(
+      new THREE.SphereGeometry(0.17, 18, 14),
+      new THREE.MeshPhysicalMaterial({ color: 0xe8b24a, roughness: 0.42, metalness: 0.1,
+                                       envMap: env, envMapIntensity: 0.8 })
+    );
+    body.scale.set(1.5, 0.92, 0.92);
+    bee.add(body);
+    var dark = new THREE.MeshPhysicalMaterial({ color: 0x241b0c, roughness: 0.5 });
+    for (var i = 0; i < 3; i++) {
+      var st = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.028, 8, 20), dark);
+      st.rotation.y = Math.PI / 2;
+      st.position.x = -0.03 + i * 0.085;
+      st.scale.set(1, 0.96, 1);
+      bee.add(st);
+    }
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), dark);
+    head.position.x = -0.21;
+    bee.add(head);
+    var wingMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.4, roughness: 0.1,
+      transmission: 0.6, side: THREE.DoubleSide, depthWrite: false
+    });
+    var wings = [];
+    for (var w = 0; w < 2; w++) {
+      var wing = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), wingMat);
+      wing.scale.set(1, 0.5, 1);
+      wing.position.set(0.0, 0.11, w ? 0.1 : -0.1);
+      wing.rotation.x = Math.PI / 2;
+      bee.add(wing);
+      wings.push(wing);
+    }
+    bee.userData.wings = wings;
+  })();
+  bee.scale.setScalar(0.9);
+  scene.add(bee);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3.0, 2.0); scene.add(key);
+  var fill = new THREE.DirectionalLight(0xffdfa0, 0.6); fill.position.set(-3.0, -1.0, 1.0); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0xf7f6f2, 1.1); rim.position.set(-1.5, 1.5, -2.5); scene.add(rim);
+
+  function resize() {
+    var r = canvas.getBoundingClientRect();
+    var w = Math.max(160, r.width), h = Math.max(160, r.height);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+
+  // the cells are lifted on the CPU: one matrix per cell, three heights blended
+  function seed(d) {
+    var x = Math.sin(d.x * 12.9898 + d.y * 78.233 + d.z * 37.719) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function height(d, t) {
+    var r = seed(d);
+    var drawn = r < 0.45 ? 1 : 0;
+    var h0 = drawn ? (0.5 + 0.5 * r) + 0.06 * (0.5 + 0.5 * Math.sin(t * 0.8 + r * 20)) : -0.22;
+    var band = 1 - Math.min(1, Math.max(0, (Math.abs(d.y) - 0.06) / 0.36));
+    var h1 = 0.55 + 0.18 * r + band * 0.50;
+    var lat = Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y))) / (Math.PI / 2));
+    var ring = (lat > 0.16) + (lat > 0.44) + (lat > 0.70) + (lat > 0.89);
+    var h2 = 0.42 + ring * 0.21 + r * 0.10;
+    return h0 * W.w0 + h1 * W.w1 + h2 * W.w2;
+  }
+  function layout(t) {
+    var mesh = comb.userData.mesh, d = comb.userData.dummy;
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      var h = height(c.dir, t);
+      var lift = 1.16 + h * W.amp * (1 + U.uBreath.value * 0.05);
+      d.position.copy(c.dir).multiplyScalar(lift);
+      d.lookAt(c.dir.clone().multiplyScalar(4));
+      var sc = 1 + Math.max(0, h) * 0.22;
+      d.scale.set(1, 1, sc);
+      d.updateMatrix();
+      mesh.setMatrixAt(c.i, d.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  var t0 = performance.now(), visible = false, raf = 0, spin = 0;
+  function render() { renderer.render(scene, camera); }
+  function frame(now) {
+    raf = 0;
+    var t = (now - t0) / 1000;
+    U.uTime.value = t;
+    U.uBreath.value = Math.sin(t * 0.55);
+    comb.rotation.y = t * 0.05 + spin;
+    comb.rotation.x = Math.sin(t * 0.21) * 0.06;
+    layout(t);
+    // the bee works her way round, closer in as the stages pass
+    var orbit = 1.80 - 0.18 * (W.w1 + W.w2);
+    var a = t * 0.62 + spin * 1.4;
+    // she rides in front of the comb, never behind it and never off the frame
+    bee.position.set(
+      Math.cos(a) * orbit,
+      Math.sin(t * 0.47) * 0.62 + Math.sin(a) * 0.38,
+      Math.abs(Math.sin(a)) * 0.45 + 0.85
+    );
+    bee.lookAt(0, bee.position.y * 0.3, 0);
+    bee.rotation.z = Math.sin(t * 2.1) * 0.10;
+    var wb = Math.sin(t * 34) * 0.6;
+    bee.userData.wings[0].rotation.y = wb;
+    bee.userData.wings[1].rotation.y = -wb;
+    render();
+    if (visible && !reduced) raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf && visible && !reduced) raf = requestAnimationFrame(frame); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  function still() { layout(0); bee.position.set(1.78, 0.52, 1.05); bee.lookAt(0, 0.2, 0); render(); }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) { if (reduced) still(); else start(); } else stop();
+    }, { rootMargin: '150px' }).observe(sec);
+  } else { visible = true; start(); }
+  still();
+
+  window.addEventListener('resize', function () {
+    resize();
+    if (hasGsap && window.ScrollTrigger) ScrollTrigger.refresh();
+    if (!raf) still();
+  });
+
+  // ── the choreography ───────────────────────────────────────────────
+  if (!hasGsap || reduced) return;
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.setAttribute('data-scroll-story', '');
+  resize();
+
+  var cards = Array.prototype.slice.call(sec.querySelectorAll('.stage'));
+  var rails = Array.prototype.slice.call(sec.querySelectorAll('[data-rail]'));
+  gsap.set(cards[0], { autoAlpha: 1, y: 0 });
+  gsap.set([cards[1], cards[2]], { autoAlpha: 0, y: 22 });
+
+  var tl = gsap.timeline({
+    defaults: { ease: 'power2.inOut' },
+    scrollTrigger: {
+      trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.8,
+      onUpdate: function (self) {
+        var p = self.progress * 3;
+        for (var i = 0; i < rails.length; i++) {
+          rails[i].style.setProperty('--p', Math.max(0, Math.min(1, p - i)).toFixed(3));
+        }
+        spin = self.progress * 1.2;
+        if (!raf) { layout(U.uTime.value); render(); }
+      }
+    }
+  });
+
+  tl.addLabel('s0', 0)
+    .to(W, { w0: 0, w1: 1, amp: 0.20, duration: 1 }, 0.45)
+    .to(cards[0], { autoAlpha: 0, duration: 0.01 }, 0.62)
+    .to(cards[1], { autoAlpha: 1, duration: 0.01 }, 0.63)
+    .fromTo(cards[1], { y: 22 }, { y: 0, duration: 0.45, ease: 'power2.out' }, 0.63)
+    .addLabel('s1', 1.3)
+    .to(W, { w1: 0, w2: 1, amp: 0.24, duration: 1 }, 1.65)
+    .to(cards[1], { autoAlpha: 0, duration: 0.01 }, 1.82)
+    .to(cards[2], { autoAlpha: 1, duration: 0.01 }, 1.83)
+    .fromTo(cards[2], { y: 22 }, { y: 0, duration: 0.45, ease: 'power2.out' }, 1.83)
+    .addLabel('s2', 2.6);
+
+  tl.to(camera.position, { z: 6.0, duration: 2.6, ease: 'none' }, 0);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
+  }
+});
+</script>
+</body>
+</html>
