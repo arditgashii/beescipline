@@ -698,13 +698,14 @@ html[data-scroll-story] .stages__rail i::after {
 .wh__w[data-lit] { color: var(--ink); }
 .wh__w[data-strong][data-lit] { color: var(--accent); }
 #discipline .statement-lead { margin-top: var(--s-6); font-size: var(--t-lead); line-height: 1.5; max-width: 46ch; }
-#discipline .grid { margin-top: var(--s-5); }
+#discipline .grid { margin-top: var(--s-5); align-items: start; }
 #discipline .t-label { margin-bottom: var(--s-3); }
 #discipline .panel { align-self: stretch; }
 
 /* ─── the comb wall: a year of days you can actually touch ───────── */
-.combwall { display: flex; flex-direction: column; gap: var(--s-4); }
-.combwall__head { display: flex; flex-direction: column; gap: var(--s-2); }
+.combwall { display: flex; flex-direction: column; gap: var(--s-4); align-self: start; }
+.combwall__head { display: flex; align-items: baseline; gap: var(--s-4); white-space: nowrap; }
+.combwall__head .t-label { flex: 0 0 auto; }
 .combwall__count { font-size: var(--t-small); color: var(--muted); }
 .combwall__count b { font: 500 var(--t-card)/1 var(--font-display); color: var(--ok-ink); }
 .combwall__grid { display: flex; flex-direction: column; gap: 3px; }
@@ -800,9 +801,14 @@ html[data-scroll-story] .stages__rail i::after {
 /* ─── the coupon the three jobs pay ───────────────────────────────── */
 .reward {
   display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap;
-  margin-top: var(--s-5); padding: var(--s-5) var(--s-6); border-radius: var(--r-lg);
-  background: var(--ok-tint); border: 1px solid color-mix(in oklab, var(--ok) 32%, transparent);
+  margin-top: var(--s-7); padding: var(--s-5) var(--s-6);
+  border-radius: var(--r-lg); border: 1px solid color-mix(in oklab, var(--ok) 32%, transparent);
+  border-left: 4px solid var(--ok);
+  background: var(--ok-tint);
+  box-shadow: 0 16px 36px -22px color-mix(in oklab, var(--ok) 70%, transparent);
 }
+/* the jobs section makes room the moment the coupon lands, so it is never clipped */
+#demo.is-won { --h: 2; --hm: 3; }
 .reward[hidden] { display: none; }
 .reward__flame { font-size: 30px; line-height: 1; margin: 0; flex: 0 0 auto; }
 .reward__say { flex: 1 1 320px; font-size: var(--t-body); line-height: 1.5; color: var(--ok-ink); margin: 0; }
@@ -856,6 +862,9 @@ html[data-scroll-story] .stages__rail i::after {
 /* ─── the streak flame ─────────────────────────────────────────────── */
 .flame { display: inline-block; font-size: .8em; transform-origin: 50% 85%; }
 .nowrap { white-space: nowrap; }
+/* a heading that has to hold one line: it steps down with the screen, never wraps */
+.h2-fit { white-space: nowrap; font-size: clamp(21px, 3.0vw, 48px); max-width: none; }
+@media (max-width: 639px) { .h2-fit { white-space: normal; font-size: var(--t-h2); } }
 @keyframes flicker {
   0%, 100% { transform: scale(1) rotate(-2deg); opacity: .92; }
   50%      { transform: scale(1.14) rotate(3deg); opacity: 1; }
@@ -984,18 +993,18 @@ html[data-scroll-story] .stages__rail i::after {
 /* ─── the store marks ──────────────────────────────────────────────── */
 .apps__marks { display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: center; margin-top: var(--s-5); }
 .storemark {
-  display: inline-flex; align-items: center; gap: var(--s-4);
-  padding: var(--s-7) var(--s-9); border-radius: var(--r-lg);
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-4) var(--s-6); border-radius: var(--r-md);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left;
   transition: transform 180ms var(--ease), border-color 180ms var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .storemark:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--ink) 28%, transparent); }
 }
-@media (max-width: 1023px) { .storemark { padding: var(--s-6) var(--s-7); } }
-@media (max-width: 639px) { .apps__wrap h2 { font-size: 26px; } .storemark { padding: var(--s-5); width: 100%; } .storemark span { font-size: 20px; } }
-.storemark svg { width: 44px; height: 44px; flex: 0 0 44px; }
-.storemark span { display: flex; flex-direction: column; gap: 3px; font: 500 24px/1.15 var(--font-display); letter-spacing: var(--display-tracking); }
+@media (max-width: 1023px) { .storemark { padding: var(--s-4) var(--s-5); } }
+@media (max-width: 639px) { .apps__wrap h2 { font-size: 26px; } .storemark { padding: var(--s-4) var(--s-5); } .storemark span { font-size: 16px; } }
+.storemark svg { width: 28px; height: 28px; flex: 0 0 28px; }
+.storemark span { display: flex; flex-direction: column; gap: 2px; font: 500 17px/1.15 var(--font-display); letter-spacing: var(--display-tracking); }
 .storemark small { font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
 
 /* ─── the bee crossing the footer ──────────────────────────────────── */
@@ -1055,6 +1064,8 @@ html[data-scroll-story] .stages__rail i::after {
   #pillars .card .urow:nth-of-type(n+6) { display: none; }
   #how .panel .urow:nth-of-type(n+6) { display: none; }
   #discipline .panel .urow:nth-of-type(n+5) { display: none; }
+  /* on one column the wall sits with the list instead of leaving a hole below it */
+  #discipline .grid { align-items: center; }
   #pricing .price-aside .urow:nth-of-type(n+6) { display: none; }
 }
 @media (max-width: 639px) {
@@ -1068,6 +1079,8 @@ html[data-scroll-story] .stages__rail i::after {
   #stories .quote blockquote { line-height: 1.6; }
   #discipline .panel .urow:nth-of-type(n+2) { display: none; }
   #discipline .panel .umile { display: none; }
+  /* the comb wall needs a second screen on a phone, or its last row is clipped */
+  #discipline { --hm: 2; }
   #discipline .statement-lead { margin-top: var(--s-5); }
   #discipline .grid { margin-top: var(--s-5); }
   #discipline .t-statement { font-size: 34px; }
@@ -1250,39 +1263,6 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
     </div></div>
   </section>
 
-  <!-- ─── the three stages, scrubbed to the scroll ────────────────── -->
-  <section class="section stages" id="stages" aria-labelledby="stages-h">
-    <div class="wrap stages__sticky">
-      <div class="stages__grid">
-        <div class="stages__text">
-          <h2 id="stages-h">Three shapes one habit takes</h2>
-          <ol class="stages__list">
-            <li class="stage is-on" data-stage="0">
-              <p class="t-label">Stage 1</p>
-              <h3>Daily habit check-ins</h3>
-              <p>One tap, once a day. The shape holds its surface for as long as you keep answering.</p>
-            </li>
-            <li class="stage" data-stage="1">
-              <p class="t-label">Stage 2</p>
-              <h3>Streak protection</h3>
-              <p>A missed day spends a shield. The shape ridges over and bends, and the count carries on.</p>
-            </li>
-            <li class="stage" data-stage="2">
-              <p class="t-label">Stage 3</p>
-              <h3>Discipline milestones</h3>
-              <p>Day 7, 30, 100, 365. The shape hardens into facets you can count from across the room.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="stages__orb">
-          <span class="stages__still" aria-hidden="true"></span>
-          <canvas data-orb role="img" aria-label="A glowing amber form that changes shape at each stage: a smooth drop for daily check-ins, a ridged shell for streak protection, a faceted crystal for milestones"></canvas>
-        </div>
-      </div>
-      <div class="stages__rail" aria-hidden="true"><i data-rail="0"></i><i data-rail="1"></i><i data-rail="2"></i></div>
-    </div>
-  </section>
-
   <!-- ─── app-frame: the product big ───────────────────────────────── -->
   <section class="section bg-ruled" id="today" style="--h: 1">
     <div class="wrap stack">
@@ -1363,6 +1343,42 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
     </div>
   </section>
 
+  <!-- ─── the three stages, scrubbed to the scroll ────────────────── -->
+  <section class="section stages" id="stages" aria-labelledby="stages-h">
+    <div class="wrap stages__sticky">
+      <div class="stages__grid">
+        <div class="stages__text">
+          <h2 id="stages-h">One bee, three days of work</h2>
+          <ol class="stages__list">
+            <li class="stage is-on" data-stage="0">
+              <p class="t-label">Stage 1</p>
+              <h3>Daily habit check-ins</h3>
+              <p>She lands on today's cell and fills it. One cell a day, and the row
+              behind her is the streak you have already kept.</p>
+            </li>
+            <li class="stage" data-stage="1">
+              <p class="t-label">Stage 2</p>
+              <h3>Streak protection</h3>
+              <p>A day gets missed. She caps the hole with wax instead of starting the
+              row again, and the count walks straight over it.</p>
+            </li>
+            <li class="stage" data-stage="2">
+              <p class="t-label">Stage 3</p>
+              <h3>Discipline milestones</h3>
+              <p>Day 7, 30, 100, 365. The kept cells rise into steps, and she stands on
+              the highest one she has earned.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="stages__orb">
+          <span class="stages__still" aria-hidden="true"></span>
+          <canvas data-orb role="img" aria-label="A bee working a honeycomb habit tracker: she fills today's cell, caps a missed day with wax, then stands on the milestone steps her kept days have built"></canvas>
+        </div>
+      </div>
+      <div class="stages__rail" aria-hidden="true"><i data-rail="0"></i><i data-rail="1"></i><i data-rail="2"></i></div>
+    </div>
+  </section>
+
   <!-- ─── the bee's own tracker ─────────────────────────────────── -->
   <section class="section hive" id="hive" style="--h: 1; --hm: 2" aria-labelledby="hive-h">
     <div class="wrap">
@@ -1424,7 +1440,7 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
   <section class="section ground-inverse" id="how" style="--h: 1; --hm: 2">
     <div class="wrap">
       <div class="section-head">
-        <h2>Three steps to your first <span class="nowrap">streak <span class="flame" aria-hidden="true">🔥</span></span></h2>
+        <h2 class="h2-fit">Three steps to your first streak <span class="flame" aria-hidden="true">🔥</span></h2>
         <p>Set up in an afternoon. The first milestone is a week away. <a class="link" href="#pricing">See the two plans</a></p>
       </div>
       <div class="grid">
@@ -1504,7 +1520,7 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
   <section class="section" id="demo" style="--h: 1; --hm: 2">
     <div class="wrap">
       <div class="section-head">
-        <h2>Three jobs, and the hive pays you back</h2>
+        <h2 class="h2-fit">Three jobs, and the hive pays you back</h2>
         <p>Worker bees are paid in the hive's survival. You get something plainer: close
         these three and 10% comes off your first month of Pro.</p>
       </div>
@@ -1583,7 +1599,7 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
         <div class="span-6 start-7 combwall" data-wall>
           <div class="combwall__head">
             <p class="t-label">Ten weeks of one habit</p>
-            <p class="combwall__count"><b data-wall-n>58</b> cells closed, <span data-wall-left>12</span> still open</p>
+            <p class="combwall__count"><b data-wall-n>58</b> closed · <span data-wall-left>12</span> open</p>
           </div>
           <div class="combwall__grid" data-wall-grid role="group"
                aria-label="Ten weeks of days as a honeycomb. Press a cell to close that day."></div>
@@ -2292,8 +2308,13 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
       var all = items.every(function (q) { return q.hasAttribute('data-done'); });
       if (all === !box.hidden) return;
       box.hidden = !all;
+      var sec = document.getElementById('demo');
+      if (sec) sec.classList.toggle('is-won', all);
       var note = document.querySelector('[data-note]');
       if (note) note.hidden = all;
+      if (all && box.scrollIntoView) {
+        setTimeout(function () { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+      }
     }
 
     // 01 — share: the platform sheet where there is one, the clipboard otherwise
@@ -2459,19 +2480,18 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
 
 <script>
 /* ──────────────────────────────────────────────────────────────────────────
-   The three stages: a comb, built by a bee, as the page scrolls.
+   One bee, three days of work.
 
-   One sphere of hexagonal cells — a ball of comb — and a small bee that works
-   it. The scroll does not swap objects, it changes what the comb is doing:
-     1  check-ins    a bare comb, most cells open, a few already drawn
-     2  protection   every cell capped with wax, a band of it round the middle
-     3  milestones   the comb full, cells standing proud in rings
-   The bee flies her own path round it and moves closer to the work as the
-   stages pass.
+   The object is a honeycomb habit tracker — a tray of cells, one per day —
+   and a bee who works it. The scroll does not swap objects, it moves her
+   through the three things a tracker actually does:
+     1  check-ins     she lands on today's cell and fills it, cell after cell
+     2  protection    a day is missed; she caps the hole with wax and carries on
+     3  milestones    the kept cells rise into steps and she stands on the top
 
    Three.js draws it, GSAP ScrollTrigger scrubs it. Without either library, or
-   under reduced motion, the section is an ordinary stacked list and the comb
-   is drawn once, standing still.
+   under reduced motion, the section is a stacked list and the tray is drawn
+   once, standing still.
    ────────────────────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', function () {
   var sec = document.getElementById('stages');
@@ -2481,79 +2501,28 @@ document.addEventListener('DOMContentLoaded', function () {
   var hasGsap = !!(window.gsap && window.ScrollTrigger);
   var small = window.matchMedia('(max-width: 639px)').matches;
 
-  // how much of each stage is showing, and how far the cells stand off
-  var W = { w0: 1, w1: 0, w2: 0, amp: 0.15 };
+  var W = { w0: 1, w1: 0, w2: 0 };          // how much of each stage is showing
 
-  // the comb: a hexagonal cell field wrapped on the sphere, lit three ways
-  var CHUNKS = [
-    'attribute vec3 aCen;',
-    'uniform float uTime, uW0, uW1, uW2, uAmp, uBreath;',
-    'varying float vCell;',
-    'vec3 bh3(vec3 p){',
-    '  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));',
-    '  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);',
-    '}',
-    'float bgn(vec3 p){',
-    '  vec3 i = floor(p), f = fract(p);',
-    '  vec3 u = f * f * (3.0 - 2.0 * f);',
-    '  return mix(mix(mix(dot(bh3(i + vec3(0,0,0)), f - vec3(0,0,0)),',
-    '                     dot(bh3(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),',
-    '                 mix(dot(bh3(i + vec3(0,1,0)), f - vec3(0,1,0)),',
-    '                     dot(bh3(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),',
-    '             mix(mix(dot(bh3(i + vec3(0,0,1)), f - vec3(0,0,1)),',
-    '                     dot(bh3(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),',
-    '                 mix(dot(bh3(i + vec3(0,1,1)), f - vec3(0,1,1)),',
-    '                     dot(bh3(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y), u.z);',
-    '}',
-    // a stable number per cell, so a cell behaves the same every frame
-    'float cellSeed(vec3 c){ return fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }',
-    // 1 — the bare comb: a handful of cells drawn, the rest still open
-    'float hComb(vec3 c, float t){',
-    '  float r = cellSeed(c);',
-    '  float drawn = step(r, 0.45);',
-    '  float pulse = 0.5 + 0.5 * sin(t * 0.8 + r * 20.0);',
-    '  return drawn * (0.5 + 0.5 * r) + (1.0 - drawn) * (-0.22) + drawn * pulse * 0.06;',
-    '}',
-    // 2 — capped with wax, and a band of it round the middle
-    'float hCap(vec3 c){',
-    '  float r = cellSeed(c);',
-    '  float band = 1.0 - smoothstep(0.06, 0.42, abs(c.y));',
-    '  return 0.55 + 0.18 * r + band * 0.50;',
-    '}',
-    // 3 — the comb full, the cells standing in rings
-    'float hFull(vec3 c){',
-    '  float lat = abs(asin(clamp(c.y, -1.0, 1.0)) / 1.5707963);',
-    '  float ring = step(0.16, lat) + step(0.44, lat) + step(0.70, lat) + step(0.89, lat);',
-    '  return 0.42 + ring * 0.21 + cellSeed(c) * 0.10;',
-    '}',
-    'vec3 bPlate(vec3 pos, vec3 cen){',
-    '  float h = hComb(cen, uTime) * uW0 + hCap(cen) * uW1 + hFull(cen) * uW2;',
-    '  vCell = h;',
-    '  float live = 1.0 + uBreath * 0.04;',
-    '  return pos + cen * (h * uAmp * live) + pos * (uBreath * 0.010);',
-    '}'
-  ].join('\n');
-
-  var U = {
-    uTime: { value: 0 }, uW0: { value: 1 }, uW1: { value: 0 }, uW2: { value: 0 },
-    uAmp: { value: W.amp }, uBreath: { value: 0 }
-  };
-
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  // no WebGL, no scene: the still stays and the three stages read as a list
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (err) { return; }
+  if (!renderer || !renderer.getContext()) return;
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.75));
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
 
+  var fallback = sec.querySelector('.stages__still');
+  if (fallback) fallback.style.display = 'none';
+
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(0, 0, 6.6);
+  var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  camera.position.set(0, 1.55, 5.3);
+  camera.lookAt(0, -0.12, 0);
 
-  var comb = new THREE.Group();
-  scene.add(comb);
-
-  // a 16x128 gradient standing in for a studio: cream sky, amber horizon, dark floor
   function envTexture() {
     var c = document.createElement('canvas'); c.width = 16; c.height = 128;
     var g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 128);
@@ -2570,192 +2539,245 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   var env = null;
   try {
-    var pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
-    env = pmrem.fromEquirectangular(envTexture()).texture;
+    var pm = new THREE.PMREMGenerator(renderer);
+    pm.compileEquirectangularShader();
+    env = pm.fromEquirectangular(envTexture()).texture;
     scene.environment = env;
-    pmrem.dispose();
+    pm.dispose();
   } catch (e) { env = envTexture(); }
 
-  /* ── the comb: one hexagonal prism per cell, laid on a sphere ──── */
-  var RINGS = small ? 14 : 20;
-  var cells = [];
-  (function buildComb() {
-    var geo = new THREE.CylinderGeometry(0.115, 0.115, 0.30, 6, 1, false);
-    geo.rotateX(Math.PI / 2);                       // the cell mouth faces out
-    var mat = new THREE.MeshPhysicalMaterial({
-      color: 0xefbb5a, metalness: 0.22, roughness: 0.26,
-      clearcoat: 0.9, clearcoatRoughness: 0.14,
-      emissive: 0x6a4400, emissiveIntensity: 0.10,
-      envMap: env, envMapIntensity: 1.35, flatShading: true
-    });
-    mat.onBeforeCompile = function (sh) {
-      Object.keys(U).forEach(function (k) { sh.uniforms[k] = U[k]; });
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\n' + CHUNKS)
-        .replace('#include <begin_vertex>',
-                 'vec3 transformed = position + vec3(0.0, 0.0, 1.0) * 0.0;\n' +
-                 '#ifdef USE_INSTANCING\n#endif');
-      // the per-cell lift is applied on the instance matrix instead
-    };
-    var N = 0, lat, lon, rows = [];
-    for (var i = 0; i < RINGS; i++) {
-      var phi = Math.PI * (i + 0.5) / RINGS;
-      var n = Math.max(1, Math.round(Math.sin(phi) * RINGS * 2));
-      rows.push({ phi: phi, n: n });
-      N += n;
-    }
-    var mesh = new THREE.InstancedMesh(geo, mat, N);
-    var dummy = new THREE.Object3D();
-    var k = 0;
-    for (var r = 0; r < rows.length; r++) {
-      for (var j = 0; j < rows[r].n; j++) {
-        var phi2 = rows[r].phi;
-        var th = (j + (r % 2 ? 0.5 : 0)) / rows[r].n * Math.PI * 2;
-        var dir = new THREE.Vector3(
-          Math.sin(phi2) * Math.cos(th),
-          Math.cos(phi2),
-          Math.sin(phi2) * Math.sin(th)
-        );
-        cells.push({ dir: dir, i: k });
-        dummy.position.copy(dir).multiplyScalar(1.25);
-        dummy.lookAt(dir.clone().multiplyScalar(3));
-        dummy.updateMatrix();
-        mesh.setMatrixAt(k, dummy.matrix);
-        k++;
-      }
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    comb.add(mesh);
-    comb.userData.mesh = mesh;
-    comb.userData.dummy = new THREE.Object3D();
-  })();
+  /* ── the tray: one hexagonal cell per day ──────────────────────── */
+  var COLS = 9, ROWS = 4, N = COLS * ROWS;
+  var SX = 0.46, SY = 0.40;                 // cell spacing
+  var MISSED = 1 * COLS + 5;                // the day she has to cap
+  var MILES = [6, 13, 24, 31];              // day 7, 30, 100, 365
 
-  // the core the cells sit on, so the ball never shows gaps
-  var core = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.2, 3),
+  var tray = new THREE.Group();
+  tray.rotation.x = -0.52;                  // laid back, read from above
+  scene.add(tray);
+
+  var cellGeo = new THREE.CylinderGeometry(0.235, 0.235, 0.22, 6, 1, false);
+  cellGeo.rotateX(Math.PI / 2);             // the mouth faces up out of the tray
+  var cellMat = new THREE.MeshPhysicalMaterial({
+    metalness: 0.18, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.18,
+    envMap: env, envMapIntensity: 1.2, flatShading: true
+  });
+  var cells = new THREE.InstancedMesh(cellGeo, cellMat, N);
+  cells.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+  tray.add(cells);
+
+  var POS = [];
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      POS.push(new THREE.Vector3(
+        (c - (COLS - 1) / 2) * SX + (r % 2 ? SX * 0.5 : 0),
+        ((ROWS - 1) / 2 - r) * SY,
+        0
+      ));
+    }
+  }
+
+  var C_OPEN = new THREE.Color(0xe7e2d6);
+  var C_FILL = new THREE.Color(0xe0a73c);
+  var C_WAX  = new THREE.Color(0xf3dca6);
+  var C_MILE = new THREE.Color(0xc07c08);
+  var C_MISS = new THREE.Color(0xcdc6b6);
+
+  /* ── the wax cap she lays over the missed day ──────────────────── */
+  var cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.235, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.MeshPhysicalMaterial({
-      color: 0xb98416, metalness: 0.3, roughness: 0.42,
-      envMap: env, envMapIntensity: 0.9, flatShading: true
+      color: 0xf6e3b4, metalness: 0.05, roughness: 0.35,
+      envMap: env, envMapIntensity: 1.0, transparent: true, opacity: 0.95
     })
   );
-  comb.add(core);
+  cap.rotation.x = -Math.PI / 2;
+  cap.position.copy(POS[MISSED]);
+  cap.visible = false;
+  tray.add(cap);
 
-  /* ── the bee that works it ─────────────────────────────────────── */
+  /* ── the bee ───────────────────────────────────────────────────── */
   var bee = new THREE.Group();
   (function buildBee() {
     var body = new THREE.Mesh(
-      new THREE.SphereGeometry(0.17, 18, 14),
+      new THREE.SphereGeometry(0.15, 18, 14),
       new THREE.MeshPhysicalMaterial({ color: 0xe8b24a, roughness: 0.42, metalness: 0.1,
                                        envMap: env, envMapIntensity: 0.8 })
     );
-    body.scale.set(1.5, 0.92, 0.92);
+    body.scale.set(1.55, 0.92, 0.92);
     bee.add(body);
     var dark = new THREE.MeshPhysicalMaterial({ color: 0x241b0c, roughness: 0.5 });
     for (var i = 0; i < 3; i++) {
-      var st = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.028, 8, 20), dark);
+      var st = new THREE.Mesh(new THREE.TorusGeometry(0.133, 0.026, 8, 20), dark);
       st.rotation.y = Math.PI / 2;
-      st.position.x = -0.03 + i * 0.085;
-      st.scale.set(1, 0.96, 1);
+      st.position.x = -0.02 + i * 0.075;
       bee.add(st);
     }
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), dark);
-    head.position.x = -0.21;
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.093, 14, 12), dark);
+    head.position.x = -0.19;
     bee.add(head);
     var wingMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.4, roughness: 0.1,
-      transmission: 0.6, side: THREE.DoubleSide, depthWrite: false
+      color: 0xfff7e4, transparent: true, opacity: 0.6, roughness: 0.1,
+      side: THREE.DoubleSide, depthWrite: false
     });
     var wings = [];
     for (var w = 0; w < 2; w++) {
-      var wing = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), wingMat);
-      wing.scale.set(1, 0.5, 1);
-      wing.position.set(0.0, 0.11, w ? 0.1 : -0.1);
-      wing.rotation.x = Math.PI / 2;
+      // the wings stand up facing the camera, so the beat actually reads
+      var wing = new THREE.Mesh(new THREE.CircleGeometry(0.17, 18), wingMat);
+      wing.scale.set(1, 0.44, 1);
+      wing.position.set(0.05, 0.10, w ? 0.07 : -0.07);
+      wing.rotation.z = 0.3;
       bee.add(wing);
       wings.push(wing);
     }
     bee.userData.wings = wings;
   })();
-  bee.scale.setScalar(0.9);
   scene.add(bee);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3.0, 2.0); scene.add(key);
-  var fill = new THREE.DirectionalLight(0xffdfa0, 0.6); fill.position.set(-3.0, -1.0, 1.0); scene.add(fill);
-  var rim = new THREE.DirectionalLight(0xf7f6f2, 1.1); rim.position.set(-1.5, 1.5, -2.5); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.58));
+  var key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.2, 3.4, 2.4); scene.add(key);
+  var fill = new THREE.DirectionalLight(0xffdfa0, 0.55); fill.position.set(-3.0, -0.6, 1.4); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0xf7f6f2, 1.0); rim.position.set(-1.4, 1.8, -2.4); scene.add(rim);
 
+  var TRAY_W = (COLS - 1) * SX + SX * 0.5 + 0.47;   // the tray's own footprint
+  var TRAY_H = (ROWS - 1) * SY * 0.87 + 2.30;
   function resize() {
     var r = canvas.getBoundingClientRect();
     var w = Math.max(160, r.width), h = Math.max(160, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    var visH = 2 * Math.tan((camera.fov * Math.PI / 180) / 2) * camera.position.z;
+    var visW = visH * camera.aspect;
+    var k = Math.min(visW / TRAY_W, visH / TRAY_H) * 0.92;
+    tray.scale.setScalar(k);
+    beeScale = k;
   }
+  var beeScale = 1;
   resize();
 
-  // the cells are lifted on the CPU: one matrix per cell, three heights blended
-  function seed(d) {
-    var x = Math.sin(d.x * 12.9898 + d.y * 78.233 + d.z * 37.719) * 43758.5453;
-    return x - Math.floor(x);
-  }
-  function height(d, t) {
-    var r = seed(d);
-    var drawn = r < 0.45 ? 1 : 0;
-    var h0 = drawn ? (0.5 + 0.5 * r) + 0.06 * (0.5 + 0.5 * Math.sin(t * 0.8 + r * 20)) : -0.22;
-    var band = 1 - Math.min(1, Math.max(0, (Math.abs(d.y) - 0.06) / 0.36));
-    var h1 = 0.55 + 0.18 * r + band * 0.50;
-    var lat = Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y))) / (Math.PI / 2));
-    var ring = (lat > 0.16) + (lat > 0.44) + (lat > 0.70) + (lat > 0.89);
-    var h2 = 0.42 + ring * 0.21 + r * 0.10;
-    return h0 * W.w0 + h1 * W.w1 + h2 * W.w2;
-  }
-  function layout(t) {
-    var mesh = comb.userData.mesh, d = comb.userData.dummy;
-    for (var i = 0; i < cells.length; i++) {
-      var c = cells[i];
-      var h = height(c.dir, t);
-      var lift = 1.16 + h * W.amp * (1 + U.uBreath.value * 0.05);
-      d.position.copy(c.dir).multiplyScalar(lift);
-      d.lookAt(c.dir.clone().multiplyScalar(4));
-      var sc = 1 + Math.max(0, h) * 0.22;
-      d.scale.set(1, 1, sc);
-      d.updateMatrix();
-      mesh.setMatrixAt(c.i, d.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
+  // the tray in world space, so the bee can sit over a given cell
+  var _v = new THREE.Vector3();
+  function worldOf(i, lift) {
+    _v.copy(POS[i]);
+    _v.z += (lift || 0);
+    return tray.localToWorld(_v.clone());
   }
 
-  var t0 = performance.now(), visible = false, raf = 0, spin = 0;
+  var dummy = new THREE.Object3D();
+  var LIFT = new Float32Array(N);
+  var col = new THREE.Color();
+  var filledTo = 0;               // how far along stage 1 has filled
+
+  function layout(t) {
+    for (var i = 0; i < N; i++) {
+      var lift = 0;
+
+      // stage 1 — she fills cell after cell; the row behind her is the streak
+      var s1Fill = i < filledTo ? 1 : 0;
+      var h1 = s1Fill ? 0.12 : 0.0;
+
+      // stage 2 — every day kept but one, which wears a wax cap
+      var s2Missed = (i === MISSED);
+      var h2 = s2Missed ? 0.02 : 0.14;
+
+      // stage 3 — the kept days rise into steps, the milestones highest
+      var tier = (i >= 6 ? 1 : 0) + (i >= 13 ? 1 : 0) + (i >= 24 ? 1 : 0) + (i >= 31 ? 1 : 0);
+      var isMile = MILES.indexOf(i) >= 0;
+      var h3 = 0.10 + tier * 0.26 + (isMile ? 0.22 : 0);
+
+      lift = h1 * W.w0 + h2 * W.w1 + h3 * W.w2;
+
+      // the colour each stage wants, blended by the same weights
+      var r = 0, g = 0, b = 0;
+      function add(cc, w) { r += cc.r * w; g += cc.g * w; b += cc.b * w; }
+      add(s1Fill ? C_FILL : C_OPEN, W.w0);
+      add(s2Missed ? C_MISS : C_FILL, W.w1);
+      add(isMile ? C_MILE : C_FILL, W.w2);
+      col.setRGB(r, g, b);
+
+      LIFT[i] = lift;
+      dummy.position.set(POS[i].x, POS[i].y, lift / 2);
+      dummy.scale.set(1, 1, (0.22 + lift) / 0.22);
+      dummy.updateMatrix();
+      cells.setMatrixAt(i, dummy.matrix);
+      cells.setColorAt(i, col);
+    }
+    cells.instanceMatrix.needsUpdate = true;
+    if (cells.instanceColor) cells.instanceColor.needsUpdate = true;
+
+    cap.visible = W.w1 > 0.02;
+    cap.position.set(POS[MISSED].x, POS[MISSED].y, 0.04);
+    var cs = Math.max(0.001, W.w1);
+    cap.scale.set(cs, cs, cs * 0.8);
+  }
+
+  // where the bee should be, for each stage, and the blend of the three
+  var pA = new THREE.Vector3(), pB = new THREE.Vector3(), pC = new THREE.Vector3(), pT = new THREE.Vector3();
+  function beeTarget(t) {
+    // 1 — hovering over the cell she is filling, dipping as it fills
+    var idx = Math.min(N - 1, Math.floor(filledTo));
+    var dip = 0.30 + Math.abs(Math.sin(t * 2.4)) * 0.16;
+    pA.copy(worldOf(idx, dip));
+
+    // 2 — circling the capped day, close in
+    var a = t * 1.5;
+    pB.copy(worldOf(MISSED, 0.46));
+    pB.x += Math.cos(a) * 0.42;
+    pB.y += Math.sin(a) * 0.26;
+
+    // 3 — standing over the highest step she has earned
+    pC.copy(worldOf(MILES[3], LIFT[MILES[3]] + 0.42));
+    pC.y += 0.10 + Math.sin(t * 0.9) * 0.05;
+
+    pT.set(0, 0, 0);
+    pT.addScaledVector(pA, W.w0);
+    pT.addScaledVector(pB, W.w1);
+    pT.addScaledVector(pC, W.w2);
+    return pT;
+  }
+
+  var t0 = performance.now(), visible = false, raf = 0, spin = 0, heading = 0;
+  // she turns the short way round, never spinning the long way to the same angle
+  function aimAt(a) {
+    var d = ((a - heading + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    return heading + d * 0.18;
+  }
   function render() { renderer.render(scene, camera); }
+
   function frame(now) {
     raf = 0;
     var t = (now - t0) / 1000;
-    U.uTime.value = t;
-    U.uBreath.value = Math.sin(t * 0.55);
-    comb.rotation.y = t * 0.05 + spin;
-    comb.rotation.x = Math.sin(t * 0.21) * 0.06;
+    // stage 1 keeps filling: a cell roughly every half second, then starts over
+    filledTo = (t * 2.0) % (N + 7);
+    tray.rotation.z = Math.sin(t * 0.18) * 0.03 + spin * 0.12;
     layout(t);
-    // the bee works her way round, closer in as the stages pass
-    var orbit = 1.80 - 0.18 * (W.w1 + W.w2);
-    var a = t * 0.62 + spin * 1.4;
-    // she rides in front of the comb, never behind it and never off the frame
-    bee.position.set(
-      Math.cos(a) * orbit,
-      Math.sin(t * 0.47) * 0.62 + Math.sin(a) * 0.38,
-      Math.abs(Math.sin(a)) * 0.45 + 0.85
-    );
-    bee.lookAt(0, bee.position.y * 0.3, 0);
-    bee.rotation.z = Math.sin(t * 2.1) * 0.10;
-    var wb = Math.sin(t * 34) * 0.6;
-    bee.userData.wings[0].rotation.y = wb;
-    bee.userData.wings[1].rotation.y = -wb;
+
+    var tgt = beeTarget(t);
+    bee.scale.setScalar(beeScale * 1.55);
+    var dx = tgt.x - bee.position.x, dy = tgt.y - bee.position.y;
+    bee.position.lerp(tgt, 0.12);
+    if (dx * dx + dy * dy > 1e-6) heading = aimAt(Math.atan2(dy, dx) + Math.PI);
+    // perched on the top step she settles level instead of nose-down
+    var hz = heading * (1 - W.w2) + Math.sin(t * 1.3) * 0.05 * W.w2;
+    bee.rotation.set(-0.18, 0, hz + Math.sin(t * 2.1) * 0.05 * (1 - W.w2));
+    var wb = Math.sin(t * 30) * 0.45;
+    bee.userData.wings[0].rotation.z = 0.3 + wb;
+    bee.userData.wings[1].rotation.z = 0.3 - wb;
+
     render();
     if (visible && !reduced) raf = requestAnimationFrame(frame);
   }
   function start() { if (!raf && visible && !reduced) raf = requestAnimationFrame(frame); }
   function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-  function still() { layout(0); bee.position.set(1.78, 0.52, 1.05); bee.lookAt(0, 0.2, 0); render(); }
+  function still() {
+    filledTo = 23;
+    layout(0);
+    bee.scale.setScalar(beeScale * 1.55);
+    bee.position.copy(beeTarget(0));
+    bee.rotation.set(-0.18, 0, 0);
+    render();
+  }
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
@@ -2791,25 +2813,29 @@ document.addEventListener('DOMContentLoaded', function () {
         for (var i = 0; i < rails.length; i++) {
           rails[i].style.setProperty('--p', Math.max(0, Math.min(1, p - i)).toFixed(3));
         }
-        spin = self.progress * 1.2;
-        if (!raf) { layout(U.uTime.value); render(); }
+        spin = self.progress;
+        if (!raf) { layout(0); render(); }
       }
     }
   });
 
   tl.addLabel('s0', 0)
-    .to(W, { w0: 0, w1: 1, amp: 0.20, duration: 1 }, 0.45)
-    .to(cards[0], { autoAlpha: 0, duration: 0.01 }, 0.62)
-    .to(cards[1], { autoAlpha: 1, duration: 0.01 }, 0.63)
-    .fromTo(cards[1], { y: 22 }, { y: 0, duration: 0.45, ease: 'power2.out' }, 0.63)
-    .addLabel('s1', 1.3)
-    .to(W, { w1: 0, w2: 1, amp: 0.24, duration: 1 }, 1.65)
-    .to(cards[1], { autoAlpha: 0, duration: 0.01 }, 1.82)
-    .to(cards[2], { autoAlpha: 1, duration: 0.01 }, 1.83)
-    .fromTo(cards[2], { y: 22 }, { y: 0, duration: 0.45, ease: 'power2.out' }, 1.83)
-    .addLabel('s2', 2.6);
+    // she works through the first stage, then the comb closes over the gap
+    .to(W, { w0: 0, w1: 1, duration: 0.5 }, 1.0)
+    .to(cards[0], { autoAlpha: 0, duration: 0.01 }, 1.12)
+    .to(cards[1], { autoAlpha: 1, duration: 0.01 }, 1.14)
+    .fromTo(cards[1], { y: 22 }, { y: 0, duration: 0.4, ease: 'power2.out' }, 1.14)
+    .addLabel('s1', 1.5)
+    .to(W, { w1: 0, w2: 1, duration: 0.5 }, 2.0)
+    .to(cards[1], { autoAlpha: 0, duration: 0.01 }, 2.12)
+    .to(cards[2], { autoAlpha: 1, duration: 0.01 }, 2.14)
+    .fromTo(cards[2], { y: 22 }, { y: 0, duration: 0.4, ease: 'power2.out' }, 2.14)
+    .addLabel('s2', 2.5)
+    .to({}, { duration: 0.5 }, 2.5);
 
-  tl.to(camera.position, { z: 6.0, duration: 2.6, ease: 'none' }, 0);
+  // the camera lifts a little as the steps rise
+  tl.to(camera.position, { y: 2.0, z: 5.0, duration: 3, ease: 'none',
+        onUpdate: function () { camera.lookAt(0, -0.12, 0); } }, 0);
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
