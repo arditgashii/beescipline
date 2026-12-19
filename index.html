@@ -1160,6 +1160,29 @@ html.m-enter:not(.m-enter-done) .hero__text > * { opacity: 0; }
   .wh__w { color: var(--ink); }
   .wh__w[data-strong] { color: var(--accent); }
 }
+/* These sections contain complete copy and controls, so their content determines
+   their height. Fixed screen-sized rows clipped the Pro plan and story cards. */
+main > #pricing, main > #stories, main > #demo {
+  height: auto;
+  min-height: 100svh;
+}
+main > #pricing > .wrap, main > #stories > .wrap, main > #demo > .wrap {
+  height: auto;
+}
+main > #pricing > .wrap > .grid:last-child,
+main > #stories > .wrap > .grid:last-child {
+  flex: none;
+  grid-template-rows: auto;
+  grid-auto-rows: auto;
+  align-items: stretch;
+}
+#pricing .card--plan, #stories .quote { min-height: min-content; height: auto; }
+#pricing .plan-flag { line-height: 1.4; max-width: 100%; }
+#pricing .card--plan .btn { height: auto; min-height: var(--btn-h); padding-block: var(--s-3); white-space: normal; }
+#pricing .card--plan > *, #stories .quote > *, #demo .quest > * { min-width: 0; overflow-wrap: anywhere; }
+#stories .quote blockquote { flex: 1 0 auto; }
+#stories .person, #stories .card__foot { flex-shrink: 0; }
+#demo .quests { flex: none; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
